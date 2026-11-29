@@ -121,23 +121,37 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>护栏类</strong>&lt;br&gt;</td>
-<td></td>
-<td></td>
+<td><strong>护栏类</strong>（伴随式 · 自动触发）</td>
+<td><code>ui-fidelity-guard</code></td>
+<td>写前端时自动盯紧 <code>ui-manifest.md</code> 视觉锚点与 Design Tokens，验收时调 Playwright 截图比对。</td>
+</tr>
+<tr>
+<td><strong>护栏类</strong>（伴随式 · 自动触发）</td>
+<td><code>test-strategist</code></td>
+<td>写测试时自动执行 Testing Trophy 原则，拦截 <code>1+1=2</code> 垃圾单测和伪造数据库的过度 Mock。</td>
+</tr>
+<tr>
+<td><strong>门禁类</strong>（节点式 · 首行 <code>/斜杠</code> 触发）</td>
+<td><code>/spec-architect</code></td>
+<td>立项、改规则、删功能前强制调用，只准输出 Spec 与影响面清单，<strong>严禁直接写代码</strong>。</td>
+</tr>
+<tr>
+<td><strong>门禁类</strong>（节点式 · 首行 <code>/斜杠</code> 触发）</td>
+<td><code>/bug-investigator</code></td>
+<td>修 Bug 前强制调用，顺着 <code>@spec</code> 反向锚点定位根因，<strong>先写复现失败测试，再动刀修代码</strong>。</td>
+</tr>
+<tr>
+<td><strong>门禁类</strong>（节点式 · 首行 <code>/斜杠</code> 触发）</td>
+<td><code>/drift-auditor</code></td>
+<td>提 PR 前强制调用，扮演严苛的 Tech Lead 审计 <code>git diff</code> 与四大锚点，巡检反向锚点有效性。</td>
+</tr>
+<tr>
+<td><strong>门禁类</strong>（节点式 · 首行 <code>/斜杠</code> 触发）</td>
+<td><code>/context-compressor</code></td>
+<td>长对话结束前调用，将架构决策提炼进 <code>ARCHITECTURE.md</code>，把进度浓缩进 <code>PROGRESS.md</code>。</td>
 </tr>
 </tbody>
 </table></div>
-<p>&lt;br&gt;（伴随式 · 自动触发） | <code>ui-fidelity-guard</code> | 写前端时自动盯紧 <code>ui-manifest.md</code> 视觉锚点与 Design Tokens，验收时调 Playwright 截图比对。 |
-| <strong>护栏类</strong>&lt;br&gt;</p>
-<p>&lt;br&gt;（伴随式 · 自动触发） | <code>test-strategist</code> | 写测试时自动执行 Testing Trophy 原则，拦截 <code>1+1=2</code> 垃圾单测和伪造数据库的过度 Mock。 |
-| <strong>门禁类</strong>&lt;br&gt;</p>
-<p>&lt;br&gt;（节点式 · 首行 <code>/斜杠</code> 触发） | <code>/spec-architect</code> | 立项、改规则、删功能前强制调用，只准输出 Spec 与影响面清单，<strong>严禁直接写代码</strong>。 |
-| <strong>门禁类</strong>&lt;br&gt;</p>
-<p>&lt;br&gt;（节点式 · 首行 <code>/斜杠</code> 触发） | <code>/bug-investigator</code> | 修 Bug 前强制调用，顺着 <code>@spec</code> 反向锚点定位根因，<strong>先写复现失败测试，再动刀修代码</strong>。 |
-| <strong>门禁类</strong>&lt;br&gt;</p>
-<p>&lt;br&gt;（节点式 · 首行 <code>/斜杠</code> 触发） | <code>/drift-auditor</code> | 提 PR 前强制调用，扮演严苛的 Tech Lead 审计 <code>git diff</code> 与四大锚点，巡检反向锚点有效性。 |
-| <strong>门禁类</strong>&lt;br&gt;</p>
-<p>&lt;br&gt;（节点式 · 首行 <code>/斜杠</code> 触发） | <code>/context-compressor</code> | 长对话结束前调用，将架构决策提炼进 <code>ARCHITECTURE.md</code>，把进度浓缩进 <code>PROGRESS.md</code>。 |</p>
 <p>把护栏类交给工具自动挂载，把门禁类用首行 <code>/skill-name</code> 显式卡死，既保留了日常编码的丝滑，又用 100% 的确定性防住了 AI “急于写代码”跳步骤的毛病。</p>
 <hr>
 <h2 id="section-4">四、 老项目怎么落地 ADD？（渐进式改造三步走）</h2>
