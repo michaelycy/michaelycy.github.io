@@ -237,6 +237,7 @@
 
 .article-header nav {
   display: flex;
+  align-items: center;
   gap: 26px;
   color: var(--muted);
   font-size: 14px;
