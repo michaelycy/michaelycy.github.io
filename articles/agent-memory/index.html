@@ -90,22 +90,22 @@
 <p>在已有 PostgreSQL 的业务里，可以先用任务表、会话事件表和记忆表完成基础能力。大文件和原始附件放对象存储，数据库保存引用。Redis 适合做缓存、限流和短期租约，但会过期或被淘汰的缓存不应成为唯一恢复依据。</p>
 <p>长期记忆最好按“一个可独立更新的事实”保存。比如常用出发城市和座位偏好分开存，修改城市时就不用重新生成整份用户画像。</p>
 <p>下面是一个记忆记录的设计示例，字段属于业务约定，不是某个框架要求的格式：</p>
-<pre><code class="language-json">{
-  &quot;memory_id&quot;: &quot;mem_0281&quot;,
-  &quot;tenant_id&quot;: &quot;tenant_demo&quot;,
-  &quot;subject_id&quot;: &quot;user_1042&quot;,
-  &quot;scope&quot;: &quot;user&quot;,
-  &quot;kind&quot;: &quot;preference&quot;,
-  &quot;key&quot;: &quot;travel.usual_departure_city&quot;,
-  &quot;value&quot;: &quot;郑州&quot;,
-  &quot;source&quot;: {&quot;type&quot;: &quot;user_explicit&quot;, &quot;event_id&quot;: &quot;evt_9051&quot;},
-  &quot;observed_at&quot;: &quot;2026-11-07T09:00:00+08:00&quot;,
-  &quot;valid_from&quot;: &quot;2026-11-07T09:00:00+08:00&quot;,
-  &quot;valid_until&quot;: null,
-  &quot;expires_at&quot;: null,
-  &quot;status&quot;: &quot;active&quot;,
-  &quot;version&quot;: 3
-}
+<pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;memory_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mem_0281&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;tenant_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tenant_demo&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;subject_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;user_1042&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;scope&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;user&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;preference&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;travel.usual_departure_city&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;郑州&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;user_explicit&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;event_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;evt_9051&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;observed_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-11-07T09:00:00+08:00&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;valid_from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-11-07T09:00:00+08:00&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;valid_until&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;expires_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;active&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span>
+<span class="hljs-punctuation">}</span>
 </code></pre>
 <p><code>observed_at</code> 是什么时候得知的，<code>valid_from</code> 是事实从什么时候生效，两者可能不同。用户今天告诉你“下周开始常驻上海”，不能今天就覆盖当前所在地。<code>valid_until</code> 表示业务有效期，<code>expires_at</code> 表示系统何时停止使用这条记录；到期停用也不等于已经完成物理删除。</p>
 <p>唯一性约束要覆盖租户、主体、作用域和事实键。项目级偏好还需要项目标识。允许保留历史版本时，可以约束同一作用域内同一个事实键只能有一个“当前有效版本”，而不是简单限制整张表只能出现一次该键。</p>

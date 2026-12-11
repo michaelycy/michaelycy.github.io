@@ -59,13 +59,13 @@
 <ul>
 <li><strong>文件模板：</strong></li>
 </ul>
-<pre><code class="language-markdown"># 需求文档总索引 · 索引锚点 (docs/INDEX.md)
+<pre><code class="hljs"><span class="hljs-section"># 需求文档总索引 · 索引锚点 (docs/INDEX.md)</span>
 
 | 业务领域 | 功能模块 | Spec 文档路径 | 关联核心代码 | UI 清单锚点 | 状态 | 一句话业务说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 订单 | 结算与优惠券 | `docs/specs/order/checkout.md` | `src/services/checkout.ts` | `docs/ui-manifest.md#order-checkout` | in-progress | 算价逻辑、优惠券互斥规则、库存预扣 |
-| 订单 | 退款与售后 | `docs/specs/order/refund.md` | `src/services/refund.ts` | `docs/ui-manifest.md#order-refund` | draft | 部分退款、原路退回状态机 |
-| 支付 | 回调处理 | `docs/specs/payment/webhook.md` | `src/api/webhooks/stripe.ts` | - | implemented | 幂等校验、掉单补偿机制 |
+| 订单 | 结算与优惠券 | <span class="hljs-code">`docs/specs/order/checkout.md`</span> | <span class="hljs-code">`src/services/checkout.ts`</span> | <span class="hljs-code">`docs/ui-manifest.md#order-checkout`</span> | in-progress | 算价逻辑、优惠券互斥规则、库存预扣 |
+| 订单 | 退款与售后 | <span class="hljs-code">`docs/specs/order/refund.md`</span> | <span class="hljs-code">`src/services/refund.ts`</span> | <span class="hljs-code">`docs/ui-manifest.md#order-refund`</span> | draft | 部分退款、原路退回状态机 |
+| 支付 | 回调处理 | <span class="hljs-code">`docs/specs/payment/webhook.md`</span> | <span class="hljs-code">`src/api/webhooks/stripe.ts`</span> | - | implemented | 幂等校验、掉单补偿机制 |
 
 </code></pre>
 <ul>
@@ -76,44 +76,44 @@
 <ul>
 <li><strong>文件模板（以 <code>docs/specs/order/checkout.md</code> 为例）：</strong></li>
 </ul>
-<pre><code class="language-markdown">---
+<pre><code class="hljs">---
 id: order-checkout
 tags: [订单, 优惠券, 算价, 库存]
 routes: [/checkout, /api/v1/orders/preview]
-status: in-progress
----
+<span class="hljs-section">status: in-progress
+---</span>
 
-# 订单结算与算价规格 (Order Checkout)
+<span class="hljs-section"># 订单结算与算价规格 (Order Checkout)</span>
 
-## 1. 核心业务规则
-1. **优惠券互斥：** 满减券与折扣券不可叠加；每次结算最多使用 1 张平台券。
-2. **金额兜底：** 优惠抵扣后的实付金额最低为 `0.01` 元（运费不参与商品满减计算）。
-3. **库存预扣：** 提交订单时必须校验并锁定实时库存，超时 15 分钟未支付自动释放。
+<span class="hljs-section">## 1. 核心业务规则</span>
+<span class="hljs-bullet">1.</span> <span class="hljs-strong">**优惠券互斥：**</span> 满减券与折扣券不可叠加；每次结算最多使用 1 张平台券。
+<span class="hljs-bullet">2.</span> <span class="hljs-strong">**金额兜底：**</span> 优惠抵扣后的实付金额最低为 <span class="hljs-code">`0.01`</span> 元（运费不参与商品满减计算）。
+<span class="hljs-bullet">3.</span> <span class="hljs-strong">**库存预扣：**</span> 提交订单时必须校验并锁定实时库存，超时 15 分钟未支付自动释放。
 
-## 2. 数据与接口契约
-* `POST /api/v1/orders/preview`
-  * 入参：`{ items: Array&lt;{ skuId: string, qty: number }&gt;, couponId?: string }`
-  * 出参：`{ subtotal: number, discount: number, shippingFee: number, finalAmount: number }`
+<span class="hljs-section">## 2. 数据与接口契约</span>
+<span class="hljs-bullet">*</span> <span class="hljs-code">`POST /api/v1/orders/preview`</span>
+<span class="hljs-bullet">  *</span> 入参：<span class="hljs-code">`{ items: Array&lt;{ skuId: string, qty: number }&gt;, couponId?: string }`</span>
+<span class="hljs-bullet">  *</span> 出参：<span class="hljs-code">`{ subtotal: number, discount: number, shippingFee: number, finalAmount: number }`</span>
 
-## 3. 核心验收标准 · 验收锚点 (Given-When-Then)
-* **场景 1（正常算价）：**
-  * Given 购物车商品总额 200 元，用户选中一张“满 100 减 20”优惠券
-  * When 调用算价接口
-  * Then 返回 `discount: 20`，`finalAmount: 180`（不含运费）
-* **场景 2（边界值 - 优惠券不满足门槛）：**
-  * Given 购物车商品总额 80 元，强行传入“满 100 减 20”优惠券 ID
-  * When 调用算价接口
-  * Then 接口返回 `400 Bad Request`，错误码 `COUPON_THRESHOLD_NOT_MET`
-* **场景 3（异常流 - 库存不足）：**
-  * Given SKU-A 实时库存仅剩 1 件，用户请求下单 2 件
-  * When 提交订单
-  * Then 拒绝创建订单，返回 `409 Conflict`，提示“部分商品库存不足”
+<span class="hljs-section">## 3. 核心验收标准 · 验收锚点 (Given-When-Then)</span>
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**场景 1（正常算价）：**</span>
+<span class="hljs-bullet">  *</span> Given 购物车商品总额 200 元，用户选中一张“满 100 减 20”优惠券
+<span class="hljs-bullet">  *</span> When 调用算价接口
+<span class="hljs-bullet">  *</span> Then 返回 <span class="hljs-code">`discount: 20`</span>，<span class="hljs-code">`finalAmount: 180`</span>（不含运费）
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**场景 2（边界值 - 优惠券不满足门槛）：**</span>
+<span class="hljs-bullet">  *</span> Given 购物车商品总额 80 元，强行传入“满 100 减 20”优惠券 ID
+<span class="hljs-bullet">  *</span> When 调用算价接口
+<span class="hljs-bullet">  *</span> Then 接口返回 <span class="hljs-code">`400 Bad Request`</span>，错误码 <span class="hljs-code">`COUPON_THRESHOLD_NOT_MET`</span>
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**场景 3（异常流 - 库存不足）：**</span>
+<span class="hljs-bullet">  *</span> Given SKU-A 实时库存仅剩 1 件，用户请求下单 2 件
+<span class="hljs-bullet">  *</span> When 提交订单
+<span class="hljs-bullet">  *</span> Then 拒绝创建订单，返回 <span class="hljs-code">`409 Conflict`</span>，提示“部分商品库存不足”
 
 </code></pre>
 <h3>3. 代码反向锚点 + 自动巡检脚本</h3>
 <p>维护老代码时，最怕 AI 改了代码却忘了还有文档。我们在每个核心入口文件（Page、Controller、Service）的第一行，强行打上<strong>反向锚点</strong>：</p>
-<pre><code class="language-typescript">// @spec: docs/specs/order/checkout.md
-// @ui-manifest: docs/ui-manifest.md#order-checkout
+<pre><code class="hljs"><span class="hljs-comment">// @spec: docs/specs/order/checkout.md</span>
+<span class="hljs-comment">// @ui-manifest: docs/ui-manifest.md#order-checkout</span>
 
 </code></pre>
 <p>再在仓库 <code>scripts/</code> 目录下放一个巡检脚本（<code>check_spec_anchors.py</code>），每次提 PR 前自动扫一遍所有代码头部的 <code>@spec</code> 路径是否真实存在。</p>
@@ -127,12 +127,12 @@ status: in-progress
 <ul>
 <li><strong>文件模板：</strong></li>
 </ul>
-<pre><code class="language-markdown"># UI 页面与视觉清单 · 视觉边界锚点 (UI Manifest)
+<pre><code class="hljs"><span class="hljs-section"># UI 页面与视觉清单 · 视觉边界锚点 (UI Manifest)</span>
 
-&gt; **ADD 执行铁律：**
-&gt; 1. 严禁修改、增删本清单未列出的路由或弹窗。
-&gt; 2. 严禁自行发明设计稿中不存在的按钮、提示文案或统计卡片。
-&gt; 3. 所有样式必须使用 `tailwind.config.ts` 中的 Token，基础组件仅限 `src/components/ui/*`。
+<span class="hljs-quote">&gt; <span class="hljs-strong">**ADD 执行铁律：**</span></span>
+<span class="hljs-quote">&gt; 1. 严禁修改、增删本清单未列出的路由或弹窗。</span>
+<span class="hljs-quote">&gt; 2. 严禁自行发明设计稿中不存在的按钮、提示文案或统计卡片。</span>
+<span class="hljs-quote">&gt; 3. 所有样式必须使用 `tailwind.config.ts` 中的 Token，基础组件仅限 `src/components/ui/<span class="hljs-emphasis">*`。
 
 ---
 
@@ -148,31 +148,31 @@ status: in-progress
 ## 2. 页面详细规格
 
 ### 页面：`order-checkout`（订单结算页）
-* **路由：** `/checkout`
-* **布局结构：** 桌面端双栏布局（左 8 列：地址与商品；右 4 列：价格汇总吸顶）；移动端单栏堆叠，底部固定支付栏。
+*</span> <span class="hljs-strong">**路由：**</span> `/checkout`</span>
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**布局结构：**</span> 桌面端双栏布局（左 8 列：地址与商品；右 4 列：价格汇总吸顶）；移动端单栏堆叠，底部固定支付栏。
 
-#### 必须包含的区块与组件（Strict Checklist）
-1. **收货地址卡片 (`AddressCard`)**
-   * 展示：收件人姓名、脱敏手机号、省市区详细地址、右侧“切换地址”按钮。
-   * **禁止项：** 严禁在此卡片内显示“设为默认”开关。
-2. **商品清单 (`OrderItemList`)**
-   * 展示：缩略图（64x64）、标题（最多 2 行省略）、规格标签、单价、数量（**纯文本，不可在此页加减数量**）。
-3. **价格汇总卡片 (`PriceSummary`)**
-   * 展示：商品总额、运费、优惠抵扣、实付金额（加粗主色）、主按钮“提交订单”。
+<span class="hljs-section">#### 必须包含的区块与组件（Strict Checklist）</span>
+<span class="hljs-bullet">1.</span> <span class="hljs-strong">**收货地址卡片 (`AddressCard`)**</span>
+<span class="hljs-bullet">   *</span> 展示：收件人姓名、脱敏手机号、省市区详细地址、右侧“切换地址”按钮。
+<span class="hljs-bullet">   *</span> <span class="hljs-strong">**禁止项：**</span> 严禁在此卡片内显示“设为默认”开关。
+<span class="hljs-bullet">2.</span> <span class="hljs-strong">**商品清单 (`OrderItemList`)**</span>
+<span class="hljs-bullet">   *</span> 展示：缩略图（64x64）、标题（最多 2 行省略）、规格标签、单价、数量（<span class="hljs-strong">**纯文本，不可在此页加减数量**</span>）。
+<span class="hljs-bullet">3.</span> <span class="hljs-strong">**价格汇总卡片 (`PriceSummary`)**</span>
+<span class="hljs-bullet">   *</span> 展示：商品总额、运费、优惠抵扣、实付金额（加粗主色）、主按钮“提交订单”。
 
-#### 关联弹窗 / 抽屉（防漏交互）
-* `AddressSelectDrawer`：点击“切换地址”唤起，右侧滑出抽屉，支持单选。
-* `CouponSelectModal`：点击“优惠券”唤起，居中弹窗，仅支持单选，底部带“确认使用”按钮。
+<span class="hljs-section">#### 关联弹窗 / 抽屉（防漏交互）</span>
+<span class="hljs-bullet">*</span> <span class="hljs-code">`AddressSelectDrawer`</span>：点击“切换地址”唤起，右侧滑出抽屉，支持单选。
+<span class="hljs-bullet">*</span> <span class="hljs-code">`CouponSelectModal`</span>：点击“优惠券”唤起，居中弹窗，仅支持单选，底部带“确认使用”按钮。
 
-#### 必须覆盖的 4 种 UI 状态（防漏边界态）
-* **Loading 态：** 算价接口未返回时，右侧显示骨架屏（`Skeleton`），提交按钮置灰。
-* **Empty 态（无地址）：** 顶部替换为虚线边框卡片，居中显示 `+ 添加收货地址` 按钮。
-* **Error 态（库存不足）：** 顶部弹出 `Alert(variant=&quot;destructive&quot;)` 提示原因，提交按钮禁用。
-* **Submitting 态：** 点击提交后，按钮展示 `Loader2` 旋转图标，文案变为“正在创建订单...”。
+<span class="hljs-section">#### 必须覆盖的 4 种 UI 状态（防漏边界态）</span>
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**Loading 态：**</span> 算价接口未返回时，右侧显示骨架屏（<span class="hljs-code">`Skeleton`</span>），提交按钮置灰。
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**Empty 态（无地址）：**</span> 顶部替换为虚线边框卡片，居中显示 <span class="hljs-code">`+ 添加收货地址`</span> 按钮。
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**Error 态（库存不足）：**</span> 顶部弹出 <span class="hljs-code">`Alert(variant=&quot;destructive&quot;)`</span> 提示原因，提交按钮禁用。
+<span class="hljs-bullet">*</span> <span class="hljs-strong">**Submitting 态：**</span> 点击提交后，按钮展示 <span class="hljs-code">`Loader2`</span> 旋转图标，文案变为“正在创建订单...”。
 
-#### 验收视觉基线（Playwright 截图比对用）
-* Desktop 视口：`1440x900` -&gt; `tests/visual/baselines/checkout-desktop.png`
-* Mobile 视口：`375x812` -&gt; `tests/visual/baselines/checkout-mobile.png`
+<span class="hljs-section">#### 验收视觉基线（Playwright 截图比对用）</span>
+<span class="hljs-bullet">*</span> Desktop 视口：<span class="hljs-code">`1440x900`</span> -&gt; <span class="hljs-code">`tests/visual/baselines/checkout-desktop.png`</span>
+<span class="hljs-bullet">*</span> Mobile 视口：<span class="hljs-code">`375x812`</span> -&gt; <span class="hljs-code">`tests/visual/baselines/checkout-mobile.png`</span>
 
 </code></pre>
 <ul>
@@ -196,17 +196,17 @@ status: in-progress
 <p>人会忘，AI 也会忘。必须把 ADD 的四颗锚点沉淀为仓库里的<strong>全局契约文件</strong>和<strong>标准化 Skills</strong>（统一放在 <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code> 目录下）。</p>
 <h3>1. 全局双契约：<code>CLAUDE.md</code> + <code>AGENTS.md</code></h3>
 <p>为了同时兼容 Claude Code、Cursor、Windsurf 和 Codex，建议在根目录同时放 <code>CLAUDE.md</code> 和 <code>AGENTS.md</code>，并在里面写死一条<strong>斜杠指令兜底路由</strong>，让 <code>/skill-name</code> 在任何编辑器里都能无缝通吃：</p>
-<pre><code class="language-markdown"># CLAUDE.md / AGENTS.md - ADD（锚点驱动开发）AI 协作铁律
+<pre><code class="hljs"><span class="hljs-section"># CLAUDE.md / AGENTS.md - ADD（锚点驱动开发）AI 协作铁律</span>
 
-## 1. ADD 四大核心锚点与工作流
-- 接到任何任务，**第一步必须先读取 `docs/INDEX.md`（索引锚点）和 `PROGRESS.md`**，定位到具体 Spec 后再按需读取，严禁盲目扫描整个 `docs/` 目录。
-- **斜杠指令兜底路由**：当用户输入以 `/&lt;skill-name&gt;`（如 `/spec-architect`、`/drift-auditor`）开头时，若当前编辑器未将其作为原生命令展开，必须第一时间读取 `.claude/skills/&lt;skill-name&gt;/SKILL.md` 并严格按其 SOP 执行。
-- 修改代码前，检查文件顶部的 `@spec` 反向锚点；如果业务规则有变，**必须先更新 Spec 文档，经人工确认后再修改代码**。
+<span class="hljs-section">## 1. ADD 四大核心锚点与工作流</span>
+<span class="hljs-bullet">-</span> 接到任何任务，<span class="hljs-strong">**第一步必须先读取 `docs/INDEX.md`（索引锚点）和 `PROGRESS.md`**</span>，定位到具体 Spec 后再按需读取，严禁盲目扫描整个 <span class="hljs-code">`docs/`</span> 目录。
+<span class="hljs-bullet">-</span> <span class="hljs-strong">**斜杠指令兜底路由**</span>：当用户输入以 <span class="hljs-code">`/&lt;skill-name&gt;`</span>（如 <span class="hljs-code">`/spec-architect`</span>、<span class="hljs-code">`/drift-auditor`</span>）开头时，若当前编辑器未将其作为原生命令展开，必须第一时间读取 <span class="hljs-code">`.claude/skills/&lt;skill-name&gt;/SKILL.md`</span> 并严格按其 SOP 执行。
+<span class="hljs-bullet">-</span> 修改代码前，检查文件顶部的 <span class="hljs-code">`@spec`</span> 反向锚点；如果业务规则有变，<span class="hljs-strong">**必须先更新 Spec 文档，经人工确认后再修改代码**</span>。
 
-## 2. 视觉锚点与测试红线
-- 开发任何页面前，必须核对 `docs/ui-manifest.md`（视觉边界锚点），严禁自行脑补未提及的按钮、文案或交互。
-- **禁止**编写测试类型注解、Getter/Setter 或 `1+1=2` 的无意义单测。
-- **禁止** Mock 数据库查询或核心业务逻辑。后端集成测试必须连接真实测试库，前端测试优先使用 Playwright 或 MSW。
+<span class="hljs-section">## 2. 视觉锚点与测试红线</span>
+<span class="hljs-bullet">-</span> 开发任何页面前，必须核对 <span class="hljs-code">`docs/ui-manifest.md`</span>（视觉边界锚点），严禁自行脑补未提及的按钮、文案或交互。
+<span class="hljs-bullet">-</span> <span class="hljs-strong">**禁止**</span>编写测试类型注解、Getter/Setter 或 <span class="hljs-code">`1+1=2`</span> 的无意义单测。
+<span class="hljs-bullet">-</span> <span class="hljs-strong">**禁止**</span> Mock 数据库查询或核心业务逻辑。后端集成测试必须连接真实测试库，前端测试优先使用 Playwright 或 MSW。
 
 </code></pre>
 <h3>2. ADD 体系必备的 6 个核心 Skills</h3>

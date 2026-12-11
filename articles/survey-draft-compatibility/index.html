@@ -42,7 +42,7 @@
 <h2 id="section-1">题目挪了一位，答案怎么跟过去</h2>
 <p>拿昨天的选择举例。假如草稿只记下「第二题、第一项」，把出行题挪到页首以后，第二题可能已经在问年龄。按位置读回旧答案，两个字段即使都是合法数字，勾中的也会是另一道题。</p>
 <p>换一种表示，可以把草稿里的这条回答简写成下面这样。字段名只用来说明例子。</p>
-<pre><code class="language-json">{ &quot;questionId&quot;: &quot;travel_mode&quot;, &quot;optionId&quot;: &quot;bus&quot; }
+<pre><code class="hljs"><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;questionId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;travel_mode&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;optionId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bus&quot;</span> <span class="hljs-punctuation">}</span>
 </code></pre>
 <p>恢复时先在问卷配置里找出行题，再在这道题里找公交选项。只改顺序，两个标识都能对上。如果只是把「公交」写全成「公交车」，产品也确认两者含义相同，页面就可以用新文案显示原来的选择。JSON Schema 可以检查这两个标识的字段和类型，选项的意思有没有变化，还要看这次编辑改了什么。<a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema 对象约束</a></p>
 <h2 id="section-2">把地铁也算进去，昨天选的是哪一项</h2>

@@ -135,21 +135,21 @@
 <p>补查循环必须有限。给任务设置总期限、总调用预算、同一查询的重复检测，以及“没有新增有效证据就停止”的条件。达到上限后返回已确认部分和仍缺少的条件，不能为了凑齐答案不断改写同一句问题。</p>
 <h2 id="section-5">五、让检索工具返回证据，也返回状态</h2>
 <p>只返回一段长文本，Agent 很难判断这段话来自哪里、是否过期、还能不能引用。工具可以返回下面这样的业务结构：</p>
-<pre><code class="language-json">{
-  &quot;status&quot;: &quot;ok&quot;,
-  &quot;index_version&quot;: &quot;travel-policy-20261107&quot;,
-  &quot;evidence&quot;: [
-    {
-      &quot;evidence_id&quot;: &quot;ev_301&quot;,
-      &quot;document_id&quot;: &quot;policy_demo&quot;,
-      &quot;document_version&quot;: &quot;v3&quot;,
-      &quot;section&quot;: &quot;住宿标准及例外&quot;,
-      &quot;effective_from&quot;: &quot;2026-10-01&quot;,
-      &quot;effective_to&quot;: null,
-      &quot;text&quot;: &quot;这里返回经过权限校验的原文片段。&quot;
-    }
-  ]
-}
+<pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ok&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;index_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;travel-policy-20261107&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;evidence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;evidence_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ev_301&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;document_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;policy_demo&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;document_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;v3&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;section&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;住宿标准及例外&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;effective_from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-10-01&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;effective_to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;text&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;这里返回经过权限校验的原文片段。&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
 </code></pre>
 <p>工具状态至少要区分“查到了”“在可访问资料中没有足够证据”“检索服务不可用”。用户侧可以用不暴露受限资料存在性的表述，但内部应区分缺失、鉴权失败、超时、解析异常和索引落后，否则很难定位故障。</p>
 <p>查询改写也要保留约束。把“我上个月那次上海出差按什么标准报销”改写成“上海出差报销标准”，就丢掉了历史日期和个人适用范围。日期、产品版本、组织范围、明确否定条件和精确编号，可以单独作为结构化过滤条件传递。</p>

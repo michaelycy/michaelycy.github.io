@@ -80,18 +80,18 @@
 <p>意图识别也不应该直接触发写操作。用户说“看看能不能取消”，可能是在询问条件。先识别为查询取消规则，比直接调用取消接口更符合这句话的含义。</p>
 <h2 id="section-2">二、把一次查询拆成可检查的中间结构</h2>
 <p>假设用户问：“2026 年 10 月 20 日去上海出差，当时住宿怎么报销？”可以先得到这样的候选结构：</p>
-<pre><code class="language-json">{
-  &quot;intent&quot;: &quot;query_travel_policy&quot;,
-  &quot;original_query&quot;: &quot;2026年10月20日去上海出差，当时住宿怎么报销？&quot;,
-  &quot;normalized_query&quot;: &quot;查询2026年10月20日生效且适用于上海出差的住宿报销规则&quot;,
-  &quot;constraints&quot;: {
-    &quot;destination&quot;: &quot;上海&quot;,
-    &quot;effective_on&quot;: &quot;2026-10-20&quot;,
-    &quot;topic&quot;: &quot;住宿报销&quot;
-  },
-  &quot;unresolved&quot;: [&quot;适用的公司主体和员工类别&quot;],
-  &quot;needs_clarification&quot;: true
-}
+<pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;intent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;query_travel_policy&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;original_query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026年10月20日去上海出差，当时住宿怎么报销？&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;normalized_query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;查询2026年10月20日生效且适用于上海出差的住宿报销规则&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;constraints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;destination&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;上海&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;effective_on&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-10-20&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;topic&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;住宿报销&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;unresolved&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;适用的公司主体和员工类别&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;needs_clarification&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span>
 </code></pre>
 <p>这是候选查询，服务端还要校验日期、枚举值和实体归属，并补上可信身份信息。公司主体和员工类别可以从经过授权的组织系统取得；取不到时再问用户，不能让模型凭聊天风格猜职级。</p>
 <p>在本次任务中保留原始问题，后续如果改写错了，才能比较到底丢了哪个条件。长期日志则按需要脱敏、限制访问并设置保留期限，不必永久保存所有原文。标准实体可以同时保留原始表达和业务 ID，避免把同名公司、相近产品或同城不同区域误认为同一对象。</p>

@@ -90,26 +90,26 @@
 <h2 id="section-3">三、标准工具循环适合先用 LangChain</h2>
 <p>比如内部助手有三个只读能力：查制度、查当前申请、解释字段。用户问什么、先查哪一个会有变化，但整体模式就是“理解问题、调用工具、综合回答”。这时先用标准入口，能更快建立可评估的基线。</p>
 <p>下面是接口用法示例，工具只返回演示文本，没有接入真实制度。运行需要安装兼容版本的 LangChain、对应模型集成包，并配置 <code>AGENT_MODEL</code> 与供应商凭证。</p>
-<pre><code class="language-python">import os
+<pre><code class="hljs"><span class="hljs-keyword">import</span> os
 
-from langchain.agents import create_agent
-from langchain.tools import tool
+<span class="hljs-keyword">from</span> langchain.agents <span class="hljs-keyword">import</span> create_agent
+<span class="hljs-keyword">from</span> langchain.tools <span class="hljs-keyword">import</span> tool
 
 
-@tool
-def lookup_demo_policy(topic: str) -&gt; str:
-    &quot;&quot;&quot;查询演示资料，仅用于验证工具调用，不代表真实企业制度。&quot;&quot;&quot;
-    return f&quot;演示查询主题：{topic}。尚未接入真实资料，不能据此判断业务规则。&quot;
+<span class="hljs-meta">@tool</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">lookup_demo_policy</span>(<span class="hljs-params">topic: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;查询演示资料，仅用于验证工具调用，不代表真实企业制度。&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;演示查询主题：<span class="hljs-subst">{topic}</span>。尚未接入真实资料，不能据此判断业务规则。&quot;</span>
 
 
 agent = create_agent(
-    model=os.environ[&quot;AGENT_MODEL&quot;],
+    model=os.environ[<span class="hljs-string">&quot;AGENT_MODEL&quot;</span>],
     tools=[lookup_demo_policy],
-    system_prompt=&quot;资料为演示数据。缺少真实证据时明确说明，不编造企业规定。&quot;,
+    system_prompt=<span class="hljs-string">&quot;资料为演示数据。缺少真实证据时明确说明，不编造企业规定。&quot;</span>,
 )
 
 result = agent.invoke({
-    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;请查询住宿标准的相关资料。&quot;}]
+    <span class="hljs-string">&quot;messages&quot;</span>: [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;请查询住宿标准的相关资料。&quot;</span>}]
 })
 </code></pre>
 <p>真实工具应从服务端运行上下文读取身份，不接受模型自行指定租户或凭证。工具返回也要包含状态和证据引用，不能把异常全部压成一段普通答案。</p>
@@ -140,50 +140,50 @@ result = agent.invoke({
 </details>
 <p>图中保留了授权失效和核对失败的出口。等待补充条件还要有期限，各节点的依赖异常也要按任务策略结束或转人工。远端已受理但尚未完成时，记录处理中状态，通过后续事件继续推进，不能立即标记任务成功。</p>
 <p>下面的本地示例只演示“等待确认后选分支”。它没有模型调用，也不会执行真实业务写操作。</p>
-<pre><code class="language-python">from typing import TypedDict
+<pre><code class="hljs"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> TypedDict
 
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.graph import END, START, StateGraph
-from langgraph.types import Command, interrupt
-
-
-class State(TypedDict, total=False):
-    request: str
-    approved: bool
-    outcome: str
+<span class="hljs-keyword">from</span> langgraph.checkpoint.memory <span class="hljs-keyword">import</span> InMemorySaver
+<span class="hljs-keyword">from</span> langgraph.graph <span class="hljs-keyword">import</span> END, START, StateGraph
+<span class="hljs-keyword">from</span> langgraph.types <span class="hljs-keyword">import</span> Command, interrupt
 
 
-def review(state: State):
-    decision = interrupt({&quot;request&quot;: state[&quot;request&quot;], &quot;mode&quot;: &quot;simulation&quot;})
-    return {&quot;approved&quot;: decision is True}
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">State</span>(TypedDict, total=<span class="hljs-literal">False</span>):
+    request: <span class="hljs-built_in">str</span>
+    approved: <span class="hljs-built_in">bool</span>
+    outcome: <span class="hljs-built_in">str</span>
 
 
-def route(state: State):
-    return &quot;simulate&quot; if state[&quot;approved&quot;] else &quot;decline&quot;
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">review</span>(<span class="hljs-params">state: State</span>):
+    decision = interrupt({<span class="hljs-string">&quot;request&quot;</span>: state[<span class="hljs-string">&quot;request&quot;</span>], <span class="hljs-string">&quot;mode&quot;</span>: <span class="hljs-string">&quot;simulation&quot;</span>})
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;approved&quot;</span>: decision <span class="hljs-keyword">is</span> <span class="hljs-literal">True</span>}
 
 
-def simulate(state: State):
-    return {&quot;outcome&quot;: &quot;approved_simulation_no_external_write&quot;}
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">route</span>(<span class="hljs-params">state: State</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;simulate&quot;</span> <span class="hljs-keyword">if</span> state[<span class="hljs-string">&quot;approved&quot;</span>] <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;decline&quot;</span>
 
 
-def decline(state: State):
-    return {&quot;outcome&quot;: &quot;declined&quot;}
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">simulate</span>(<span class="hljs-params">state: State</span>):
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;outcome&quot;</span>: <span class="hljs-string">&quot;approved_simulation_no_external_write&quot;</span>}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">decline</span>(<span class="hljs-params">state: State</span>):
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;outcome&quot;</span>: <span class="hljs-string">&quot;declined&quot;</span>}
 
 
 builder = StateGraph(State)
-builder.add_node(&quot;review&quot;, review)
-builder.add_node(&quot;simulate&quot;, simulate)
-builder.add_node(&quot;decline&quot;, decline)
-builder.add_edge(START, &quot;review&quot;)
-builder.add_conditional_edges(&quot;review&quot;, route)
-builder.add_edge(&quot;simulate&quot;, END)
-builder.add_edge(&quot;decline&quot;, END)
+builder.add_node(<span class="hljs-string">&quot;review&quot;</span>, review)
+builder.add_node(<span class="hljs-string">&quot;simulate&quot;</span>, simulate)
+builder.add_node(<span class="hljs-string">&quot;decline&quot;</span>, decline)
+builder.add_edge(START, <span class="hljs-string">&quot;review&quot;</span>)
+builder.add_conditional_edges(<span class="hljs-string">&quot;review&quot;</span>, route)
+builder.add_edge(<span class="hljs-string">&quot;simulate&quot;</span>, END)
+builder.add_edge(<span class="hljs-string">&quot;decline&quot;</span>, END)
 
-graph = builder.compile(checkpointer=InMemorySaver())
-config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;local-demo&quot;}}
-graph.invoke({&quot;request&quot;: &quot;确认一份演示草案&quot;}, config=config)
-result = graph.invoke(Command(resume=True), config=config)
-assert result[&quot;outcome&quot;] == &quot;approved_simulation_no_external_write&quot;
+graph = builder.<span class="hljs-built_in">compile</span>(checkpointer=InMemorySaver())
+config = {<span class="hljs-string">&quot;configurable&quot;</span>: {<span class="hljs-string">&quot;thread_id&quot;</span>: <span class="hljs-string">&quot;local-demo&quot;</span>}}
+graph.invoke({<span class="hljs-string">&quot;request&quot;</span>: <span class="hljs-string">&quot;确认一份演示草案&quot;</span>}, config=config)
+result = graph.invoke(Command(resume=<span class="hljs-literal">True</span>), config=config)
+<span class="hljs-keyword">assert</span> result[<span class="hljs-string">&quot;outcome&quot;</span>] == <span class="hljs-string">&quot;approved_simulation_no_external_write&quot;</span>
 </code></pre>
 <p><code>InMemorySaver</code> 只适合这个进程内的演示，重启后数据会丢失。生产环境使用符合恢复要求的持久化后端，并将 thread 与实际用户、租户关联；知道一个 <code>thread_id</code> 不代表有权恢复该任务。恢复入口必须先检查身份与动作授权。</p>
 <h2 id="section-5">五、持久化不是断点续传的完整承诺</h2>

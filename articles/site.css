@@ -130,6 +130,11 @@
   --tint: #15201c;
   --tint-line: #3b5248;
   --accent-text: #b8d5c8;
+  --code-keyword: #8bdbbd;
+  --code-string: #e2c084;
+  --code-number: #93b8e8;
+  --code-title: #6fd8c7;
+  --code-comment: #76897f;
   margin: 0;
   color: var(--text);
   background: #0d1115;
@@ -147,6 +152,11 @@
   --tint: #e9f3ec;
   --tint-line: #b0cfbe;
   --accent-text: #256b4e;
+  --code-keyword: #1a7f5c;
+  --code-string: #8f6400;
+  --code-number: #2b6cb0;
+  --code-title: #0f766e;
+  --code-comment: #65746d;
   background: #f3f6f4;
   color-scheme: light;
 }
@@ -529,6 +539,46 @@
   background: var(--surface);
   font-size: .88em;
 }
+
+.hljs-keyword,
+.hljs-literal,
+.hljs-built_in,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-char,
+.hljs-regexp {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-function,
+.hljs-section,
+.hljs-name {
+  color: var(--code-title);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
 
 .article-prose blockquote {
   margin-inline: 0;

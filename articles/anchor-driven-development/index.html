@@ -60,12 +60,12 @@
 <h3>1. 索引锚点（<code>docs/INDEX.md</code>）：用渐进式披露省掉 80% 的 Token</h3>
 <p>项目一复杂，需求文档动辄几十上百篇。如果每次干活都让 AI 全盘扫描 <code>docs/</code> 目录，不仅 Token 烧得肉疼，AI 还会因为塞进太多无关背景而把核心规则搞混。</p>
 <p>ADD 要求在文档根目录维护唯一一张极简总表（死守 200 行以内），这就是<strong>索引锚点</strong>：</p>
-<pre><code class="language-markdown"># 需求文档总索引 · 索引锚点 (docs/INDEX.md)
+<pre><code class="hljs"><span class="hljs-section"># 需求文档总索引 · 索引锚点 (docs/INDEX.md)</span>
 
 | 业务领域 | 功能模块 | Spec 文档路径 | 关联核心代码 | UI 清单锚点 | 状态 | 一句话业务说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 订单 | 结算与算价 | `docs/specs/order/checkout.md` | `src/services/checkout.ts` | `docs/ui-manifest.md#order-checkout` | in-progress | 整数分算价、优惠券互斥、库存预扣 |
-| 订单 | 退款与售后 | `docs/specs/order/refund.md` | `src/services/refund.ts` | `docs/ui-manifest.md#order-refund` | draft | 部分退款、原路退回状态机 |
+| 订单 | 结算与算价 | <span class="hljs-code">`docs/specs/order/checkout.md`</span> | <span class="hljs-code">`src/services/checkout.ts`</span> | <span class="hljs-code">`docs/ui-manifest.md#order-checkout`</span> | in-progress | 整数分算价、优惠券互斥、库存预扣 |
+| 订单 | 退款与售后 | <span class="hljs-code">`docs/specs/order/refund.md`</span> | <span class="hljs-code">`src/services/refund.ts`</span> | <span class="hljs-code">`docs/ui-manifest.md#order-refund`</span> | draft | 部分退款、原路退回状态机 |
 
 </code></pre>
 <p><strong>它的威力在于“渐进式披露”：</strong> AI 接到任何任务，第一步只准花几百个 Token 扫一眼这张表，顺藤摸瓜找到目标 Spec 再按需读取，彻底告别盲人摸象。</p>
@@ -76,8 +76,8 @@
 <li><strong>正向规格锚点：</strong> 按领域拆成原子化的 Markdown 文件（如 <code>docs/specs/order/checkout.md</code>），<strong>单文件严格控制在 300 行以内</strong>。里面只写三样干货：核心业务规则（含“禁止项”）、接口契约、<code>Given-When-Then</code> 验收标准。记住铁律：<strong>先改 Spec，人工拍板确认，再动一行代码。</strong></li>
 <li><strong>代码反向锚点：</strong> 在每个核心入口文件（Page、Controller、Service）的第一行，强行打上注释锚点：</li>
 </ul>
-<pre><code class="language-typescript">// @spec: docs/specs/order/checkout.md
-// @ui-manifest: docs/ui-manifest.md#order-checkout
+<pre><code class="hljs"><span class="hljs-comment">// @spec: docs/specs/order/checkout.md</span>
+<span class="hljs-comment">// @ui-manifest: docs/ui-manifest.md#order-checkout</span>
 
 </code></pre>
 <ul>
