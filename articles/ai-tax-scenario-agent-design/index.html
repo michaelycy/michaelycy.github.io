@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1115">
+  <meta name="description" content="以工作流优先的六层流水线讲收票合规、分级解析、双轨风控与并发冲突处理。">
+  <title>第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘 · 母朝阳</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('mblog-theme'); } catch (e) {}
+      var theme = saved === 'light' || saved === 'dark' ? saved
+        : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f4' : '#0d1115');
+    })();
+  </script>
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body class="article-page">
+  <a class="article-skip" href="#article-main">跳到正文</a>
+  <div class="article-shell">
+    <header class="article-header">
+      <a class="article-brand" href="../../">母朝阳</a>
+      <nav aria-label="主导航"><a href="../../#articles">返回简历</a><a href="../">文章目录</a><button id="theme-toggle" class="theme-toggle" aria-label="切换浅色/深色主题"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg></button></nav>
+    </header>
+    <main id="article-main" tabindex="-1">
+      <div class="article-heading">
+        <p class="article-topic">Agent 架构与交付</p>
+        <h1>第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘</h1>
+        <p class="article-date">发布于 <time datetime="2026-12-17">2026年12月17日</time></p>
+        <ul class="article-tags" aria-label="能力标签"><li>Agent 架构</li><li>AI 财税</li><li>工作流编排</li></ul>
+      </div>
+      <div class="article-reading-grid">
+        <aside class="article-sidebar"><details open><summary>本文目录</summary>
+          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、六层处理流水线</a></li><li><a href="#section-2">二、收票合规与源头分级路由</a></li><li><a href="#section-3">三、双轨风控与多角色并发异常处理</a></li><li><a href="#section-4">四、群内追问与三栏审核工作台</a></li></ul></nav>
+        </details></aside>
+        <article class="article-prose"><p>在财税生产环境里，让 Agent 自主决定工具调用顺序（如自由 ReAct 循环）会带来三个不可控风险：推理路径不可复现、Token 成本不可预估、单步幻觉会沿着长链条放大。因此，生产级财税智能体更适合采用<strong>工作流优先（Workflow-First）</strong> 的编排方式——用显式状态机固化主干流程，只在边界明确的局部节点嵌入受控的大模型调用。</p>
+<h2 id="section-1">一、六层处理流水线</h2>
+<p>整套系统按“确定性内核，概率性边缘”的原则拆为六个逻辑层级，数据自上而下经过接入清洗、解析验真、智能制证、确定性拦截与人机协同，并记录会计的实质性修改，用于后续规则和模型优化。</p>
+<p><a class="article-figure" href="../assets/40-six-layer-architecture.png" title="查看原图"><img src="../assets/40-six-layer-architecture.png" alt="AI 财税智能体：确定性内核与概率性边缘六层架构" loading="lazy"></a></p>
+<p>各层的具体职责与分工如下：</p>
+<div class="article-table" tabindex="0" role="region" aria-label="文章表格"><table>
+<thead>
+<tr>
+<th style="text-align:left">架构层级</th>
+<th style="text-align:left">核心职责</th>
+<th style="text-align:left">确定性与概率性分工</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 全渠道接入与语义网关</strong></td>
+<td style="text-align:left">企微外部群会话存档、钉钉 Stream 机器人、微信卡包与 Web 批量上传；短效媒体秒级转存、滑动窗口合包、压缩包与合并转发解包、聊天意图绑定</td>
+<td style="text-align:left">确定性完成验签、去噪与物理指纹去重；轻量模型辅助识别聊天用途与过滤闲聊</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 分级解析与权威验真</strong></td>
+<td style="text-align:left">按文件格式分级路由解析，对接国税发票查验接口覆写明细，统一映射为强类型标准单据（Canonical Schema），执行票单核销</td>
+<td style="text-align:left">XML/OFD 纯代码直解；OCR/VLM 负责视觉抽取；国税验真与算术勾稽纯代码兜底</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 业务智能体编排</strong></td>
+<td style="text-align:left">凭证生成 Agent 装配账套与历史凭证生成借贷分录；双轨税务风控同步执行硬规则与语义审计</td>
+<td style="text-align:left">GoRules 决策表执行明确税法硬规则；LLM 负责语义推理、科目推荐与长尾异常审计</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 确定性护栏与红黄绿分流</strong></td>
+<td style="text-align:left">执行借贷平衡、末级科目、辅助核算、抬头税号一致性等硬校验；融合多维信号计算综合置信度并分流</td>
+<td style="text-align:left">全部由确定性代码校验，不由大模型自评分数决定放行</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 双端人机协同工作台</strong></td>
+<td style="text-align:left">客户侧 IM 推送收票汇总卡与群内 <code>@追问</code> 卡片；会计侧 Web 工作台提供三栏证据联动与键盘流审单</td>
+<td style="text-align:left">人工集中处理黄红灯例外；静默采集结构化修改 Diff</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. LLMOps 与评测门禁</strong></td>
+<td style="text-align:left">全链路 Tracing、多模型分级路由与成本熔断、Prompt/规则资产版本托管与离线黄金集回归门禁</td>
+<td style="text-align:left">量化监控关键指标，防止迭代退化</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-2">二、收票合规与源头分级路由</h2>
+<p>IM 收票是国内财税产品提效的关键入口，也是最容易踩合规与数据脏乱坑的环节。接入渠道必须划清红线：<strong>生产核心链路严禁使用个人微信外挂协议</strong>，而是通过<strong>企业微信外部群 + 会话内容存档 API</strong>合规承接个人微信客户，钉钉侧采用官方 <strong>Stream 长连接模式</strong>，零散报销由微信发票卡包或小程序补充。</p>
+<p>用户在群里习惯先连发几张截图，隔十几秒再补一句文字说明。网关层收到事件后，先在 200ms 内把短效媒体流转存至私有对象存储并计算 SHA-256 指纹，再按 <code>(tenant_id, platform, group_id, sender_id)</code> 在 Redis 中维护 15–30 秒滑动防抖窗口，待窗口静默后聚合成标准单据包；与票据无关的闲聊消息在窗口关闭后直接丢弃，不落长期库。</p>
+<p>单据进入解析层后，严格按成本与精度执行三级路由和算术核验：</p>
+<p><a class="article-figure" href="../assets/40-parse-routing.svg" title="查看原图"><img src="../assets/40-parse-routing.svg" alt="收票解析三级路由与算术勾稽校验流程" loading="lazy"></a></p>
+<details>
+<summary>查看 Mermaid 源码</summary>
+<pre><code class="language-mermaid">flowchart TD
+    IN[&quot;标准单据包进入解析层&quot;] --&gt; FMT{&quot;文件类型判定&quot;}
+    FMT --&gt;|&quot;数电票 XML / OFD&quot;| XML[&quot;确定性本地直解&lt;br/&gt;(代码直解 / 无模型开销)&quot;]
+    FMT --&gt;|&quot;标准增值税票 PDF / 清晰图&quot;| OCR[&quot;专精混贴 OCR&lt;br/&gt;(保留文字 Bounding Box 坐标)&quot;]
+    FMT --&gt;|&quot;模糊 / 手写 / 外文 / 非标收据&quot;| VLM[&quot;多模态 VLM 兜底解析&quot;]
+
+    XML &amp; OCR &amp; VLM --&gt; VERIFY[&quot;国税权威验真接口&lt;br/&gt;(以官方明细覆写 + 查作废/红冲状态)&quot;]
+    VERIFY --&gt; MATH{&quot;算术勾稽与抬头税号校验&lt;br/&gt;(价+税=价税合计 / 单价×数量容差±0.06)&quot;}
+    MATH --&gt;|&quot;失败 (重试≤2次)&quot;| RETRY[&quot;注入精确差额触发定向自愈&quot;]
+    RETRY --&gt; MATH
+    MATH --&gt;|&quot;仍失败&quot;| HUMAN_EXT[&quot;转人工补录或退回重拍&quot;]
+    MATH --&gt;|&quot;通过&quot;| AGENT[&quot;凭证生成 Agent + 双轨风控&quot;]
+
+    AGENT --&gt; GUARD{&quot;确定性会计铁律护栏&lt;br/&gt;(Decimal借贷平衡 / 末级科目 / 不可抵扣专票 / 账期锁)&quot;}
+    GUARD --&gt;|&quot;任一硬校验失败或高危风控&quot;| RED[&quot;红灯阻断&lt;br/&gt;强制拦截并展示证据链&quot;]
+    GUARD --&gt;|&quot;通过&quot;| SCORE{&quot;综合置信度校准打分&lt;br/&gt;(数据源权重 + RAG相似度 + 金额权重 + 新老供应商)&quot;}
+    SCORE --&gt;|&quot;高置信度 + 老供应商&quot;| GREEN[&quot;绿灯直通&lt;br/&gt;进入一键批量确认队列&quot;]
+    SCORE --&gt;|&quot;中置信度 / 新供应商 / 语义歧义&quot;| YELLOW[&quot;黄灯待复核&lt;br/&gt;高亮存疑字段与原票联动区&quot;]
+</code></pre>
+</details>
+<p>这套分层设计有一个直接的工程效果：即使底层大模型本身的原生科目推断准确率在 85%–90% 左右，叠加权威验真覆写、确定性会计护栏与置信度分流后，端到端入账准确率通常可以提升至 99.7% 左右，同时减少六成以上的人工录单工作量。</p>
+<h2 id="section-3">三、双轨风控与多角色并发异常处理</h2>
+<p>税务风控拆分为两条并行轨道：<strong>硬规则引擎（GoRules 决策表）</strong> 负责可量化的刚性规则，例如行业税负率偏离、连号大额发票、超标业务招待费、销方异常名单及专票不可抵扣进项税强制转出；<strong>语义审计 Agent</strong>结合企业经营范围与当前单据明细，识别规则难以穷举的逻辑背离（例如软件企业大额采购建材却无对应工程项目），并给出合规处理提示。</p>
+<p>生产环境里的错账，很多源于多角色并发操作。看一个真实高频场景：员工A 先在内部群发了一张模糊发票截图，系统生成黄灯草稿；10 分钟后企业联系人A 把同一张发票的数电 XML 原件发进外部群并备注“算研发费”；恰好此时会计A 在工作台点了旧草稿确认；2 分钟后员工A 又撤回了最初的模糊截图。</p>
+<p>如果只做简单的文件去重，极易造成重复入账、脏覆盖或误删有效原件。我们在设计中通过<strong>两级幂等去重、数据源权威度升级、乐观锁版本校验与五态撤回机制</strong>处理这类并发冲突：</p>
+<p><a class="article-figure" href="../assets/40-concurrent-conflict.svg" title="查看原图"><img src="../assets/40-concurrent-conflict.svg" alt="多角色并发下同一发票的替代、乐观锁拦截与撤回时序" loading="lazy"></a></p>
+<details>
+<summary>查看 Mermaid 源码</summary>
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    participant Staff as 员工A（内部群）
+    participant Contact as 企业联系人A（外部群）
+    participant M1 as M1 接入网关
+    participant M3 as M3 解析与去重锁
+    participant WF1 as 旧单状态机 (doc_1)
+    participant WF2 as 新单状态机 (doc_2)
+    participant M5 as M5 会计工作台
+
+    Staff-&gt;&gt;M1: 发送模糊发票截图 (msg_1 -&gt; doc_1)
+    M1-&gt;&gt;M3: OCR 解析出 invoice_key，落库 doc_1 (权威度=50)
+    M3-&gt;&gt;WF1: 生成黄灯草稿 (revision=1)，会计A 打开复核
+
+    Contact-&gt;&gt;M1: 10分钟后发送同一发票数电 XML + &quot;算研发费&quot; (msg_2 -&gt; doc_2)
+    M1-&gt;&gt;M3: XML 直解命中相同 invoice_key (权威度=100)
+    M3-&gt;&gt;M3: 抢占发票分布式锁，发现 doc_1 未入账且 100 &gt; 50
+    M3-&gt;&gt;WF1: 发送替代信号 mark_superseded()
+    WF1-&gt;&gt;WF1: revision 升为 2，置为 SUPERSEDED_BY_HIGHER_SOURCE
+    M3-&gt;&gt;WF2: 落库 doc_2 并启动高精制证流水线
+
+    Note over M5,WF1: 会计A 未刷新页面直接提交旧草稿 (expected_revision=1)
+    M5-&gt;&gt;WF1: 同步乐观锁校验 submit_confirm(revision=1)
+    WF1--&gt;&gt;M5: 同步返回 409 冲突（已被高精原件替代）
+    M5-&gt;&gt;M5: 提示并一键加载最新 XML 草稿
+
+    Note over Staff,M1: 员工A 撤回最初的模糊截图
+    Staff-&gt;&gt;M1: 触发 revoke(msg_1)
+    M1-&gt;&gt;M1: 按 msg_doc 映射定位 doc_1，检测状态为 SUPERSEDED
+    M1-&gt;&gt;M1: 执行 NO_OP 仅记审计日志（严禁按发票号误杀 doc_2）
+</code></pre>
+</details>
+<h2 id="section-4">四、群内追问与三栏审核工作台</h2>
+<p>当单据缺少业务背景、无法判断用途（例如新供应商开来一张 5 万元大额银行回单）时，工作流会在人工介入节点挂起，机器人直接在原群 <code>@发送人</code> 推送带 2–4 个高频用途快捷按钮的追问卡片，把回复成本降到点一次屏幕。若 24 小时无回复，流程自动升级转入会计工作台；如果对方在会计结单后 30 天内才迟到回复，系统禁止二次入账，但也不直接丢弃消息，而是触发一次轻量语义对账——用途一致则归档为补充审计证据，存在实质冲突则立刻向工作台派发事后纠偏工单，附带一键红冲重做入口。</p>
+<p>在会计侧，工作台摒弃传统的逐项填表录单，采用高密度三栏布局：左栏展示原票图像（或数电票结构化卡片）与关联群聊原文，中栏提供支持全键盘快捷键（<code>Tab</code> 切字段、<code>=</code> 补平差额、<code>Cmd+Enter</code> 确认跳转）的分录编辑器，右栏展示风控依据与历史参考凭证。鼠标悬停在右侧任意金额或分录上时，左侧自动高亮对应字段区域，把单张异常票据的复核耗时控制在 3–5 秒。</p>
+<p>跑通单票处理链路之后，如果系统要同时维护数百家企业各自演化的做账习惯、适应不断修订的地方税法条文，并承接千差万别的企业审批流程，记忆、知识库与多租户配置治理会直接决定系统能否规模化运转。</p>
+<a class="article-back" href="../">← 全部文章</a></article>
+      </div></main>
+    <footer class="article-footer"><span>母朝阳 · 技术文章</span><a href="../../#articles">返回简历 ↑</a></footer>
+  </div>
+  <script>
+    (function () {
+      var MOON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14.2A8.6 8.6 0 0 1 9.8 3.4a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>';
+      var SUN = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>';
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+      function icon(theme) { return theme === 'light' ? MOON : SUN; }
+      function meta(theme) {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', theme === 'light' ? '#f3f6f4' : '#0d1115');
+      }
+      function apply(theme) {
+        if (theme === 'light') root.setAttribute('data-theme', 'light');
+        else root.removeAttribute('data-theme');
+        meta(theme);
+        if (button) button.innerHTML = icon(theme);
+      }
+      if (button) {
+        button.innerHTML = icon(current());
+        button.addEventListener('click', function () {
+          var next = current() === 'light' ? 'dark' : 'light';
+          apply(next);
+          try { localStorage.setItem('mblog-theme', next); } catch (e) {}
+        });
+      }
+      var topicMenu = document.querySelector('.article-topic-more');
+      if (topicMenu) {
+        const topicNav = topicMenu.closest('nav');
+        const tabs = topicNav.querySelector('.article-topic-tabs');
+        const items = [...tabs.children];
+        const allTopics = items[0];
+        const currentLink = tabs.querySelector('[aria-current]');
+        const currentTopic = currentLink.parentElement;
+        const overflowList = topicMenu.querySelector('ul');
+        const moreToggle = topicMenu.querySelector('summary');
+        let lastWidth;
+
+        function fitTopicTabs() {
+          const width = topicNav.getBoundingClientRect().width;
+          if (!width) return;
+          lastWidth = width;
+          const focused = document.activeElement;
+          const restoreFocus = topicNav.contains(focused);
+
+          // Measure each topic in the tab strip, where it has its natural width.
+          tabs.append(...items);
+          topicMenu.hidden = false;
+          const gap = parseFloat(getComputedStyle(tabs).columnGap);
+          const widths = items.map(item => item.getBoundingClientRect().width);
+          const totalWidth = widths.reduce((sum, itemWidth) => sum + itemWidth, 0) + gap * (items.length - 1);
+          const overflow = [];
+
+          if (totalWidth > width) {
+            const available = width - topicMenu.getBoundingClientRect().width - parseFloat(getComputedStyle(topicNav).columnGap);
+            let used = widths[0];
+            if (currentTopic !== allTopics) used += gap + widths[items.indexOf(currentTopic)];
+            items.forEach((item, index) => {
+              if (item === allTopics || item === currentTopic) return;
+              const next = used + gap + widths[index];
+              if (next <= available) used = next;
+              else overflow.push(item);
+            });
+          }
+
+          overflowList.replaceChildren(...overflow);
+          topicMenu.hidden = overflow.length === 0;
+          if (topicMenu.hidden) topicMenu.open = false;
+          if (restoreFocus) {
+            const target = topicMenu.contains(focused) && !topicMenu.open
+              ? (topicMenu.hidden ? currentLink : moreToggle)
+              : focused;
+            target.focus({ preventScroll: true });
+          }
+        }
+
+        fitTopicTabs();
+        new ResizeObserver(function () {
+          if (topicNav.getBoundingClientRect().width !== lastWidth) fitTopicTabs();
+        }).observe(topicNav);
+        document.fonts?.ready.then(fitTopicTabs);
+
+        function closeTopicMenuOutside(event) {
+          if (topicMenu.open && !topicMenu.contains(event.target)) topicMenu.open = false;
+        }
+        document.addEventListener('click', closeTopicMenuOutside);
+        document.addEventListener('focusin', closeTopicMenuOutside);
+        topicMenu.addEventListener('keydown', function (event) {
+          if (event.key !== 'Escape' || !topicMenu.open) return;
+          topicMenu.open = false;
+          moreToggle.focus();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
