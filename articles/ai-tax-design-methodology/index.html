@@ -33,6 +33,10 @@
         <p class="article-date">发布于 <time datetime="2026-12-14">2026年12月14日</time></p>
         <ul class="article-tags" aria-label="能力标签"><li>系统设计</li><li>AI 财税</li><li>工程方法论</li></ul>
       </div>
+      <details class="article-series-toc">
+    <summary><span>所属系列：AI 财税系统实战（01/03）</span><span class="article-series-toc-actions"><a href="../series/ai-tax-system/">查看系列页 →</a><span class="article-series-toc-toggle" aria-hidden="true"></span></span></summary>
+    <ol class="article-series-toc-list"><li class="article-series-toc-current"><span class="article-series-number">01</span><span class="article-series-toc-title">AI 财税系统设计方法论：用确定性工程约束概率性模型</span><span class="article-series-current-label">当前</span></li><li><a href="../ai-tax-requirement-boundaries/"><span class="article-series-number">02</span>第一篇：从业务调研到需求边界——为什么财税 AI 不能当聊天机器人做</a></li><li><a href="../ai-tax-scenario-agent-design/"><span class="article-series-number">03</span>第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘</a></li></ol>
+  </details>
       <div class="article-reading-grid">
         <aside class="article-sidebar"><details open><summary>本文目录</summary>
           <nav aria-label="本文目录"><ul><li><a href="#section-1">一、业务与人效锚定：按“例外管理”定义系统目标</a></li><li><a href="#section-2">二、确定性与概率性切分：让大模型做“语义编译器”</a></li><li><a href="#section-3">三、双维状态与记忆建模：解决“千企千面”与“跨期合规”</a></li><li><a href="#section-4">四、极端剧本红队压测：在编码前暴露状态机断点</a></li><li><a href="#section-5">五、可变资产解耦与评测驱动演进</a></li><li><a href="#section-6">六、贯穿全周期的三条设计不变量</a></li></ul></nav>
@@ -125,7 +129,13 @@
 <li><strong>租户与时空硬隔离</strong>：数据隔离由数据库底层行级安全策略（Force RLS）与检索器的双时间锚点过滤器强制执行，不依赖研发人员在业务查询中手动拼接过滤条件。</li>
 <li><strong>全链路审计血缘可追溯</strong>：每一行入账分录均可反向穿透至原始票据文件指纹、国税验真快照、命中的规则与配置快照版本、参考的历史凭证及人工复核修改留痕。</li>
 </ol>
-<a class="article-back" href="../">← 全部文章</a></article>
+<a class="article-back" href="../">← 全部文章</a><nav class="article-series-nav" aria-label="同系列连续阅读">
+    <div class="article-series-nav-row">
+      <span aria-hidden="true"></span>
+      <a rel="next" href="../ai-tax-requirement-boundaries/">下一篇：第一篇：从业务调研到需求边界——为什么财税 AI 不能当聊天机器人做 →</a>
+    </div>
+    <a class="article-series-nav-back" href="../series/ai-tax-system/">返回系列：AI 财税系统实战 →</a>
+  </nav></article>
       </div></main>
     <footer class="article-footer"><span>母朝阳 · 技术文章</span><a href="../../#articles">返回简历 ↑</a></footer>
   </div>
