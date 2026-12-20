@@ -78,7 +78,7 @@
 <p>有些接口支持前缀缓存，可以把相对稳定的说明放前面。具体能否命中取决于供应商规则和输入是否满足条件，应用仍应组装本轮所需的消息。若复用历史摘要或检索缓存，还要处理改口、撤权和资料更新。 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic 上下文工程说明</a></p>
 <h2 id="section-3">组装也要单独验收</h2>
 <p>我会拿同一个任务做三次小改动。先把日期改成历史日期，再撤掉一个来源的访问权，最后把工具结果换成超长数据。逐次检查实际请求，确认旧证据没有混回来，必要字段没有被截断，访问受限的片段没有进入模型。这样能先判断问题出在组装还是生成。</p>
-<p>进一步阅读 <a href="../agent-memory/">Agent 记忆系统</a> 和 <a href="../semantic-retrieval/">语义检索链路</a>。</p>
+<p>进一步阅读 <a href="../agent-memory/">Agent 记忆系统</a> 和 <a href="../semantic-retrieval/">语义检索流程</a>。</p>
 <a class="article-back" href="../">← 全部文章</a></article>
       </div></main>
     <footer class="article-footer"><span>母朝阳 · 技术文章</span><a href="../../#articles">返回简历 ↑</a></footer>

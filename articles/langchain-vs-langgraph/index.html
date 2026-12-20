@@ -43,7 +43,7 @@
 <h2 id="section-1">一、先更新对 LangChain 的印象</h2>
 <p>早期教程里的 LangChain，常围绕 Chain、Memory 和 AgentExecutor 展开。现在新建标准 Agent，官方入口主要是 <code>langchain.agents.create_agent</code>。它负责模型选择工具、读取工具结果、继续调用或返回答案的循环，可以通过中间件插入业务控制。<a href="https://docs.langchain.com/oss/python/langchain/overview">LangChain 概览</a></p>
 <p>LangGraph 允许直接定义共享状态、节点和边，组合确定步骤与模型决策。图可以表示单 Agent 的循环、纯确定流程，也可以表示多个执行单元之间的协作。因此，“单 Agent 用 LangChain，多 Agent 用 LangGraph”只是一个过于粗略的说法。<a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph 概览</a></p>
-<p>还需要分清生态中各个名字：LangChain 和 LangGraph 有开源库；LangSmith 提供观测、评估和部署相关产品；Deep Agents 是更高层的 Agent harness。开源代码采用某个库，不代表必须采购同名生态中的全部托管服务，具体能力、部署方式和费用需要单独评估。</p>
+<p>还需要分清这几个名字各自对应什么：LangChain 和 LangGraph 有开源库；LangSmith 提供观测、评估和部署相关产品；Deep Agents 是更高层的 Agent harness。开源代码采用某个库，不代表必须采购同名的全部托管服务，具体能力、部署方式和费用需要单独评估。</p>
 <h2 id="section-2">二、看差异时，重点看控制权在哪</h2>
 <div class="article-table" tabindex="0" role="region" aria-label="文章表格"><table>
 <thead>

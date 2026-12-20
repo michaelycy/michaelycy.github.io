@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1115">
-  <meta name="description" content="以工作流优先的六层流水线讲收票合规、分级解析、双轨风控与并发冲突处理。">
-  <title>第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘 · 母朝阳</title>
+  <meta name="description" content="按工作流优先的六步流水线，拆解收票合规校验、分级解析、双轨风控和并发冲突的具体处理方式。">
+  <title>财税 Agent 怎么拆成六步流水线：收票校验、风控与并发处理 · 母朝阳</title>
   <script>
     (function () {
       var saved = null;
@@ -29,22 +29,22 @@
     <main id="article-main" tabindex="-1">
       <div class="article-heading">
         <p class="article-topic">Agent 架构与交付</p>
-        <h1>第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘</h1>
+        <h1>财税 Agent 怎么拆成六步流水线：收票校验、风控与并发处理</h1>
         <p class="article-date">发布于 <time datetime="2026-12-17">2026年12月17日</time></p>
         <ul class="article-tags" aria-label="能力标签"><li>Agent 架构</li><li>AI 财税</li><li>工作流编排</li></ul>
       </div>
       <details class="article-series-toc">
     <summary><span>所属系列：AI 财税系统实战（03/03）</span><span class="article-series-toc-actions"><a href="../series/ai-tax-system/">查看系列页 →</a><span class="article-series-toc-toggle" aria-hidden="true"></span></span></summary>
-    <ol class="article-series-toc-list"><li><a href="../ai-tax-design-methodology/"><span class="article-series-number">01</span>AI 财税系统设计方法论：用确定性工程约束概率性模型</a></li><li><a href="../ai-tax-requirement-boundaries/"><span class="article-series-number">02</span>第一篇：从业务调研到需求边界——为什么财税 AI 不能当聊天机器人做</a></li><li class="article-series-toc-current"><span class="article-series-number">03</span><span class="article-series-toc-title">第二篇：基于场景的 Agent 系统设计——确定性内核与概率性边缘</span><span class="article-series-current-label">当前</span></li></ol>
+    <ol class="article-series-toc-list"><li><a href="../ai-tax-design-methodology/"><span class="article-series-number">01</span>财税 AI 系统的工程边界：哪些交给规则，哪些交给模型</a></li><li><a href="../ai-tax-requirement-boundaries/"><span class="article-series-number">02</span>为什么财税 AI 不能做成聊天框：从代账调研到需求边界</a></li><li class="article-series-toc-current"><span class="article-series-number">03</span><span class="article-series-toc-title">财税 Agent 怎么拆成六步流水线：收票校验、风控与并发处理</span><span class="article-series-current-label">当前</span></li></ol>
   </details>
       <div class="article-reading-grid">
         <aside class="article-sidebar"><details open><summary>本文目录</summary>
           <nav aria-label="本文目录"><ul><li><a href="#section-1">一、六层处理流水线</a></li><li><a href="#section-2">二、收票合规与源头分级路由</a></li><li><a href="#section-3">三、双轨风控与多角色并发异常处理</a></li><li><a href="#section-4">四、群内追问与三栏审核工作台</a></li></ul></nav>
         </details></aside>
-        <article class="article-prose"><p>在财税生产环境里，让 Agent 自主决定工具调用顺序（如自由 ReAct 循环）会带来三个不可控风险：推理路径不可复现、Token 成本不可预估、单步幻觉会沿着长链条放大。因此，生产级财税智能体更适合采用<strong>工作流优先（Workflow-First）</strong> 的编排方式——用显式状态机固化主干流程，只在边界明确的局部节点嵌入受控的大模型调用。</p>
+        <article class="article-prose"><p>在财税生产环境里，让 Agent 自主决定工具调用顺序（如自由 ReAct 循环）会带来三个不可控风险：推理路径不可复现、Token 成本不可预估、单步幻觉会沿着长链条放大。因此，正式环境的财税智能体更适合采用<strong>工作流优先（Workflow-First）</strong> 的编排方式：用显式状态机固化主干流程，只在边界明确的局部节点嵌入受控的大模型调用。</p>
 <h2 id="section-1">一、六层处理流水线</h2>
-<p>整套系统按“确定性内核，概率性边缘”的原则拆为六个逻辑层级，数据自上而下经过接入清洗、解析验真、智能制证、确定性拦截与人机协同，并记录会计的实质性修改，用于后续规则和模型优化。</p>
-<p><a class="article-figure" href="../assets/40-six-layer-architecture.png" title="查看原图"><img src="../assets/40-six-layer-architecture.png" alt="AI 财税智能体：确定性内核与概率性边缘六层架构" loading="lazy"></a></p>
+<p>整套系统按“主干由规则确定，个别环节交给模型”的原则拆成六个逻辑层级。数据自上而下经过接入清洗、解析验真、智能制证、确定性拦截与人机协同，并记录会计的实质性修改，用于后续的规则和模型优化。</p>
+<p><a class="article-figure" href="../assets/40-six-layer-architecture.png" title="查看原图"><img src="../assets/40-six-layer-architecture.png" alt="AI 财税智能体六层架构：主干由规则确定，个别环节交给模型" loading="lazy"></a></p>
 <p>各层的具体职责与分工如下：</p>
 <div class="article-table" tabindex="0" role="region" aria-label="文章表格"><table>
 <thead>
@@ -82,13 +82,13 @@
 </tr>
 <tr>
 <td style="text-align:left"><strong>6. LLMOps 与评测门禁</strong></td>
-<td style="text-align:left">全链路 Tracing、多模型分级路由与成本熔断、Prompt/规则资产版本托管与离线黄金集回归门禁</td>
+<td style="text-align:left">端到端 Tracing、多模型分级路由与成本熔断、Prompt/规则资产版本托管与离线黄金集回归门禁</td>
 <td style="text-align:left">量化监控关键指标，防止迭代退化</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="section-2">二、收票合规与源头分级路由</h2>
-<p>IM 收票是国内财税产品提效的关键入口，也是最容易踩合规与数据脏乱坑的环节。接入渠道必须划清红线：<strong>生产核心链路严禁使用个人微信外挂协议</strong>，而是通过<strong>企业微信外部群 + 会话内容存档 API</strong>合规承接个人微信客户，钉钉侧采用官方 <strong>Stream 长连接模式</strong>，零散报销由微信发票卡包或小程序补充。</p>
+<p>IM 收票是国内财税产品提效的关键入口，也是最容易踩合规与数据脏乱坑的环节。接入渠道必须划清红线：<strong>正式环境的核心流程严禁使用个人微信外挂协议</strong>，而是通过<strong>企业微信外部群 + 会话内容存档 API</strong>合规承接个人微信客户，钉钉侧采用官方 <strong>Stream 长连接模式</strong>，零散报销由微信发票卡包或小程序补充。</p>
 <p>用户在群里习惯先连发几张截图，隔十几秒再补一句文字说明。网关层收到事件后，先在 200ms 内把短效媒体流转存至私有对象存储并计算 SHA-256 指纹，再按 <code>(tenant_id, platform, group_id, sender_id)</code> 在 Redis 中维护 15–30 秒滑动防抖窗口，待窗口静默后聚合成标准单据包；与票据无关的闲聊消息在窗口关闭后直接丢弃，不落长期库。</p>
 <p>单据进入解析层后，严格按成本与精度执行三级路由和算术核验：</p>
 <p><a class="article-figure" href="../assets/40-parse-routing.svg" title="查看原图"><img src="../assets/40-parse-routing.svg" alt="收票解析三级路由与算术勾稽校验流程" loading="lazy"></a></p>
@@ -157,10 +157,10 @@
 <h2 id="section-4">四、群内追问与三栏审核工作台</h2>
 <p>当单据缺少业务背景、无法判断用途（例如新供应商开来一张 5 万元大额银行回单）时，工作流会在人工介入节点挂起，机器人直接在原群 <code>@发送人</code> 推送带 2–4 个高频用途快捷按钮的追问卡片，把回复成本降到点一次屏幕。若 24 小时无回复，流程自动升级转入会计工作台；如果对方在会计结单后 30 天内才迟到回复，系统禁止二次入账，但也不直接丢弃消息，而是触发一次轻量语义对账——用途一致则归档为补充审计证据，存在实质冲突则立刻向工作台派发事后纠偏工单，附带一键红冲重做入口。</p>
 <p>在会计侧，工作台摒弃传统的逐项填表录单，采用高密度三栏布局：左栏展示原票图像（或数电票结构化卡片）与关联群聊原文，中栏提供支持全键盘快捷键（<code>Tab</code> 切字段、<code>=</code> 补平差额、<code>Cmd+Enter</code> 确认跳转）的分录编辑器，右栏展示风控依据与历史参考凭证。鼠标悬停在右侧任意金额或分录上时，左侧自动高亮对应字段区域，把单张异常票据的复核耗时控制在 3–5 秒。</p>
-<p>跑通单票处理链路之后，如果系统要同时维护数百家企业各自演化的做账习惯、适应不断修订的地方税法条文，并承接千差万别的企业审批流程，记忆、知识库与多租户配置治理会直接决定系统能否规模化运转。</p>
+<p>跑通单票处理流程之后，如果系统要同时维护数百家企业各自演化的做账习惯、适应不断修订的地方税法条文，并承接千差万别的企业审批流程，记忆、知识库与多租户配置的管理会直接决定系统能否规模化运转。</p>
 <a class="article-back" href="../">← 全部文章</a><nav class="article-series-nav" aria-label="同系列连续阅读">
     <div class="article-series-nav-row">
-      <a rel="prev" href="../ai-tax-requirement-boundaries/">← 上一篇：第一篇：从业务调研到需求边界——为什么财税 AI 不能当聊天机器人做</a>
+      <a rel="prev" href="../ai-tax-requirement-boundaries/">← 上一篇：为什么财税 AI 不能做成聊天框：从代账调研到需求边界</a>
       <span aria-hidden="true"></span>
     </div>
     <a class="article-series-nav-back" href="../series/ai-tax-system/">返回系列：AI 财税系统实战 →</a>

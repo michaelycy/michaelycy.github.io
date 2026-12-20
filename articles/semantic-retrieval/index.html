@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1115">
-  <meta name="description" content="把口语问题转成可校验的查询，保留编号、时间和业务条件。">
-  <title>Agent 语义理解与检索链路的设计 · 母朝阳</title>
+  <meta name="description" content="拆解意图识别、查询改写、混合检索和重排的分工，说明为什么不能把所有查询都直接交给向量检索。">
+  <title>Agent 语义理解与检索流程设计 · 母朝阳</title>
   <script>
     (function () {
       var saved = null;
@@ -29,7 +29,7 @@
     <main id="article-main" tabindex="-1">
       <div class="article-heading">
         <p class="article-topic">记忆与知识检索</p>
-        <h1>Agent 语义理解与检索链路的设计</h1>
+        <h1>Agent 语义理解与检索流程设计</h1>
         <p class="article-date">发布于 <time datetime="2026-07-20">2026年7月20日</time></p>
         <ul class="article-tags" aria-label="能力标签"><li>语义检索</li><li>查询改写</li><li>混合检索</li></ul>
       </div>
@@ -104,7 +104,7 @@
 <p>Azure 的查询改写文档也提示，改写可能丢失原查询中的精确术语和产品编号。该托管能力在核对时仍标为预览，是否采用需要单独检查服务支持与稳定性；这里借鉴的是保留原查询和验证约束的思路。<a href="https://learn.microsoft.com/en-us/azure/search/semantic-how-to-query-rewrite">查询改写的行为与限制</a></p>
 <h2 id="section-4">四、不要让向量检索承担所有查询</h2>
 <p>可以把查询分成几类处理。明确的申请编号优先走精确查询；实时状态走业务 API；描述某类现象的问题走全文或向量检索；统计数量和金额走经过授权的聚合接口。混合问题可以拆开查询，再合并证据。</p>
-<p><a class="article-figure" href="../assets/06-semantic-retrieval.svg" title="查看原图"><img src="../assets/06-semantic-retrieval.svg" alt="从语义理解到证据回答的检索链路" loading="lazy"></a></p>
+<p><a class="article-figure" href="../assets/06-semantic-retrieval.svg" title="查看原图"><img src="../assets/06-semantic-retrieval.svg" alt="从语义理解到证据回答的检索流程" loading="lazy"></a></p>
 <details>
 <summary>查看 Mermaid 源码</summary>
 <pre><code class="language-mermaid">flowchart TD
@@ -124,7 +124,7 @@
 </code></pre>
 </details>
 <p>如果需要生成 SQL，最好先生成受限的查询结构，再由程序编译成参数化语句。数据库使用只读账户、行级权限、允许访问的表和字段、超时及结果限制。即使 SQL 解析通过，也要检查是否跨租户、是否进行了过重扫描，以及是否调用了允许范围外的函数。</p>
-<p>查询链路和业务写入链路分开。理解出“取消申请”的意图，可以用于读取取消条件或准备草案；实际取消仍要经过独立的权限、对象状态和授权检查。</p>
+<p>查询流程和业务写入流程分开。理解出“取消申请”的意图，可以用于读取取消条件或准备草案；实际取消仍要经过独立的权限、对象状态和授权检查。</p>
 <h2 id="section-5">五、关键词、向量和重排怎样配合</h2>
 <p>关键词检索保留精确术语，向量检索补充语义相近的表达。中文语料还要检查分词、业务词典、中英文混写和编号分隔符，不能只看英文样例上的效果。</p>
 <p>召回可以多路执行，再按文档与内容块 ID 去重。RRF 是一种按各路排名融合的方法，避免把不同检索器的原始分数直接混在一起。它仍然需要选择候选窗口，并验证最终排序，不能代替业务适用性判断。<a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion">Elasticsearch 的 RRF 说明</a></p>
@@ -187,7 +187,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>语义链路是否可靠，最终体现在用户能否从一句口语走到一次可核对的查询。把意图、约束、表示和证据分别管好，比把所有不确定性都交给一个“语义搜索”接口更容易改进。</p>
+<p>语义检索流程是否可靠，最终体现在用户能否从一句口语走到一次可核对的查询。把意图、约束、表示和证据分别管好，比把所有不确定性都交给一个“语义搜索”接口更容易改进。</p>
 <p>整体 RAG 流程见<a href="../knowledge-base-integration/">知识库协作</a>，冲突资料的后续处理见<a href="../knowledge-conflicts/">知识冲突方案</a>。</p>
 <a class="article-back" href="../">← 全部文章</a></article>
       </div></main>

@@ -319,7 +319,7 @@
     {
       "id": "retail-miniapp",
       "name": "零售品牌微信小程序",
-      "background": "Taro 与 React 跨端小程序，支持动态内容配置和国际化。",
+      "background": "基于 Taro 与 React 的跨端品牌小程序，把 CMS 动态组件配置映射到多端渲染并支持多语言切换。",
       "role": "前端负责人",
       "period": "2025.05-2026.01",
       "periodContext": "",
@@ -601,8 +601,8 @@
     },
     {
       "id": "survey-platform",
-      "name": "低代码问卷产品体系",
-      "background": "低代码问卷配置与小程序、H5 渲染体系。",
+      "name": "低代码问卷平台",
+      "background": "低代码问卷配置与小程序、H5 多端渲染。",
       "role": "前端 Leader",
       "period": "2021.05-2021.12",
       "periodContext": "",
@@ -637,8 +637,8 @@
     },
     {
       "id": "react-component-system",
-      "name": "React 组件库与前端工具体系",
-      "background": "React 组件库与前端工具体系，关注兼容与迁移成本。",
+      "name": "React 组件库与脚手架工具",
+      "background": "React 组件库与脚手架工具，关注兼容与迁移成本。",
       "role": "前端 Leader",
       "period": "2021.04-2021.05",
       "periodContext": "",
@@ -666,7 +666,7 @@
     },
     {
       "id": "frontend-ecosystem",
-      "name": "企业级前端生态体系",
+      "name": "企业级微前端与组件基建",
       "background": "为产品团队提供 UI 和业务组件、规则编辑器、脚手架与开发插件，统一交互及项目初始化方式。",
       "role": "架构师",
       "period": "2020.05-2021.04",
@@ -695,7 +695,7 @@
     },
     {
       "id": "modular-crm",
-      "name": "模块化 CRM 产品体系",
+      "name": "模块化 CRM 平台",
       "background": "支持独立部署、动态组合与 Dashboard 定制的 CRM。",
       "role": "架构师 + 前端开发",
       "period": "2020.01-2021.02",
@@ -889,7 +889,7 @@
     {
       "id": "corporate-portal",
       "name": "企业品牌官网",
-      "background": "企业品牌官网与新闻内容管理的全栈开发。",
+      "background": "Nuxt 4 与 SQLite 开发的企业门户与内容后台，用事务幂等和版本指针防旧稿覆盖，支持 8 个 MCP 工具管理新闻。",
       "role": "全栈开发",
       "period": "2026.10",
       "periodContext": "",
@@ -1037,5 +1037,5 @@
       "relatedProjectIds": []
     }
   ],
-  "version": "f00ef0c50a3d"
+  "version": "776c8582fbc8"
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1115">
   <meta name="description" content="能力重叠时，按任务、权限和副作用选工具，并判断失败后能否切换。">
-  <title>多个 Skill 与 MCP 工具的选择和治理 · 母朝阳</title>
+  <title>多个 Skill 与 MCP 工具怎么选：按任务、权限和副作用判断 · 母朝阳</title>
   <script>
     (function () {
       var saved = null;
@@ -29,14 +29,14 @@
     <main id="article-main" tabindex="-1">
       <div class="article-heading">
         <p class="article-topic">Agent 工具与工程</p>
-        <h1>多个 Skill 与 MCP 工具的选择和治理</h1>
+        <h1>多个 Skill 与 MCP 工具怎么选：按任务、权限和副作用判断</h1>
         <p class="article-date">发布于 <time datetime="2026-08-16">2026年8月16日</time></p>
         <ul class="article-tags" aria-label="能力标签"><li>工具集成</li><li>MCP</li><li>Agent Skills</li></ul>
       </div>
       
       <div class="article-reading-grid">
         <aside class="article-sidebar"><details open><summary>本文目录</summary>
-          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、Skill 和 MCP 先分层理解</a></li><li><a href="#section-2">二、先把“做同一件事”说具体</a></li><li><a href="#section-3">三、注册能力时，保存业务语义</a></li><li><a href="#section-4">四、先做硬筛选，再做排序</a></li><li><a href="#section-5">五、多套 Skill 可以组合，但要有主次</a></li><li><a href="#section-6">六、失败切换要区分读取和写入</a></li><li><a href="#section-7">七、用一个报告任务看完整取舍</a></li><li><a href="#section-8">八、运行中的治理和异常边界</a></li></ul></nav>
+          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、Skill 和 MCP 先分层理解</a></li><li><a href="#section-2">二、先把“做同一件事”说具体</a></li><li><a href="#section-3">三、注册能力时，保存业务语义</a></li><li><a href="#section-4">四、先做硬筛选，再做排序</a></li><li><a href="#section-5">五、多套 Skill 可以组合，但要有主次</a></li><li><a href="#section-6">六、失败切换要区分读取和写入</a></li><li><a href="#section-7">七、用一个报告任务看完整取舍</a></li><li><a href="#section-8">八、运行时约束和异常边界</a></li></ul></nav>
         </details></aside>
         <article class="article-prose"><p>一个 Agent 同时装了两套写作 Skill，连接了两个文档服务，还能通过浏览器编辑网页。用户只说“把这份报告整理好”，系统突然有了很多条可走的路。</p>
 <p>这时的困难不在于能力不够，而在于能力重叠：哪套流程负责，结果放哪里，多个工具会不会重复执行，失败后能不能换一条路。比较稳妥的做法，是先确定任务契约和授权范围，再筛选可用能力，最后在满足条件的候选里比较质量、成本和稳定性。</p>
@@ -82,7 +82,7 @@
 <p>如果用户指定了工具或 Skill，在宿主平台规则和权限允许的范围内优先遵从。指定工具无法完成必要能力时，先完成不依赖它的部分，再说明具体缺口；不能为了绕过权限拒绝，悄悄换成更宽泛的浏览器或命令行路径。</p>
 <p>Skill 正文可能包含默认流程，也可能包含需要宿主实施的强制约束。其优先级由实际平台定义，不能自行假设所有 Skill 的“必须”都高于用户要求。尤其是上传、发送、删除等外部动作，Skill 的文字本身不构成用户授权。</p>
 <h2 id="section-3">三、注册能力时，保存业务语义</h2>
-<p>除了名称和描述，能力目录可以保存以下信息。它是应用侧的治理结构，不是要求所有 MCP 服务都原样提供这些字段。</p>
+<p>除了名称和描述，能力目录可以保存以下信息。它是应用侧的管理结构，不是要求所有 MCP 服务都原样提供这些字段。</p>
 <div class="article-table" tabindex="0" role="region" aria-label="文章表格"><table>
 <thead>
 <tr>
@@ -163,7 +163,7 @@
 <p>先选择能支持 Word 生成、排版检查和本地交付的主 Skill。资料来自已连接系统时，用能按当前身份读取该资料的接口；创建文档时，优先使用能保持目标格式的工具；最后渲染检查，确认表格、分页和引用。</p>
 <p>另一个 Skill 若擅长引用核对，可以只负责这一阶段。某个 MCP 工具只会创建云文档，可以不参与；浏览器只有在原始资料或目标系统缺少足够接口时才补上。这里的选择来自产物要求，不是“Skill 总比 MCP 好”，也不是“有 MCP 就不能用本地脚本”。</p>
 <p>交付前核对文件是否存在、格式是否可打开、来源是否完整。工具返回“成功”只是一次调用结果，不能代替对最终产物的验证。</p>
-<h2 id="section-8">八、运行中的治理和异常边界</h2>
+<h2 id="section-8">八、运行时约束和异常边界</h2>
 <p>能力更新后校验契约兼容性，对已批准任务检查参数与工具版本是否仍一致。工具下架时停止新任务使用，正在执行的任务按已完成操作和实际状态处理，不要直接切换入口。</p>
 <p>远程服务的工具列表也可能随当前授权变化。缓存按服务与授权范围区分，支持列表变更通知时按已声明的能力订阅刷新。调用时还要重新鉴权，不能凭曾经发现过一个工具就放行。 <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">MCP 工具发现</a></p>
 <p>第三方 Skill 可能带脚本，MCP 服务也可能返回诱导指令。安装与升级需要来源检查，脚本运行受权限和隔离限制；输出作为数据处理，不因为来自“工具”就升级成系统指令。MCP 官方安全实践列出了代理授权、令牌转发、SSRF 和本地服务等风险，协议接入后仍需要宿主落实相应控制。<a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices">MCP 安全实践</a></p>

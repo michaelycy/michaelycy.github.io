@@ -74,7 +74,7 @@
 <p>复跑成功一次，也只能说明这次走通了。线上数据可能已经变了，模型和配置也可能有差别。先把模型输入、索引版本、规则和工具结果逐项对齐，再判断问题是否只在某些输入或多轮执行时出现。</p>
 <h2 id="section-3">用一次提交超时验收</h2>
 <p>让测试系统接收申请并落库，然后故意延迟返回，超过工具调用时限。检查任务是否显示“结果待核对”，能否用同一个操作编号查到已提交结果，以及排错复跑会不会生成第二笔申请。最后检查普通日志里是否只留下排查所需的字段。</p>
-<p>关于操作记录和恢复状态，可以接着看 <a href="../enterprise-agent-architecture/">企业级 Agent 系统的架构与运行治理</a>。</p>
+<p>关于操作记录和恢复状态，可以接着看 <a href="../enterprise-agent-architecture/">企业级 Agent 系统的架构拆分与运行约束</a>。</p>
 <a class="article-back" href="../">← 全部文章</a></article>
       </div></main>
     <footer class="article-footer"><span>母朝阳 · 技术文章</span><a href="../../#articles">返回简历 ↑</a></footer>

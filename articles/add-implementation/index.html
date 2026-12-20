@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1115">
-  <meta name="description" content="用索引、反向、视觉边界和验收测试四颗锚点锁定 AI，配合双契约文件、六大 Skills 与斜杠指令提示词落地 ADD。">
-  <title>从“聊天写代码”到可控维护：复杂项目的 ADD（锚点驱动开发）落地方案 · 母朝阳</title>
+  <meta name="description" content="通过架构、契约、规范和进度四层文档约束长期迭代，配套初始化向导、六套 Skill 与验收清单在仓库里跑通流程。">
+  <title>锚点驱动开发（ADD）实施指南：四层规范与六套 Skill 怎么配 · 母朝阳</title>
   <script>
     (function () {
       var saved = null;
@@ -29,32 +29,34 @@
     <main id="article-main" tabindex="-1">
       <div class="article-heading">
         <p class="article-topic">Agent 工具与工程</p>
-        <h1>从“聊天写代码”到可控维护：复杂项目的 ADD（锚点驱动开发）落地方案</h1>
+        <h1>锚点驱动开发（ADD）实施指南：四层规范与六套 Skill 怎么配</h1>
         <p class="article-date">发布于 <time datetime="2026-11-26">2026年11月26日</time></p>
-        <ul class="article-tags" aria-label="能力标签"><li>AI 辅助开发</li><li>锚点驱动开发</li><li>测试策略</li></ul>
+        <ul class="article-tags" aria-label="能力标签"><li>AI 辅助开发</li><li>锚点驱动开发</li><li>Agent Skills</li></ul>
       </div>
-      
+      <details class="article-series-toc">
+    <summary><span>所属系列：锚点驱动开发（ADD）实践（02/03）</span><span class="article-series-toc-actions"><a href="../series/add-workflow/">查看系列页 →</a><span class="article-series-toc-toggle" aria-hidden="true"></span></span></summary>
+    <ol class="article-series-toc-list"><li><a href="../anchor-driven-development/"><span class="article-series-number">01</span>复杂项目用 AI 写代码容易失控：锚点驱动开发（ADD）的思路</a></li><li class="article-series-toc-current"><span class="article-series-number">02</span><span class="article-series-toc-title">锚点驱动开发（ADD）实施指南：四层规范与六套 Skill 怎么配</span><span class="article-series-current-label">当前</span></li><li><a href="../add-in-action/"><span class="article-series-number">03</span>ADD 实战：在复杂仓库里用 AI 提需求、改需求、修 Bug 和删代码</a></li></ol>
+  </details>
       <div class="article-reading-grid">
         <aside class="article-sidebar"><details open><summary>本文目录</summary>
-          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、 锚点一 &amp; 锚点二：治好“需求偏离”和“Token 爆炸”</a></li><li><a href="#section-2">二、 锚点三：治好“UI 幻觉”的视觉边界锚点（`ui-manifest.md`）</a></li><li><a href="#section-3">三、 锚点四：治好“垃圾单测”的验收测试锚点（`Given-When-Then` + 去 Mock 化）</a></li><li><a href="#section-4">四、 把规矩写死：双契约文件与 6 大核心 Skills</a></li><li><a href="#section-5">五、 每天直接复制粘贴的 6 个高频提示词（首行斜杠指令版）</a></li></ul></nav>
+          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、 锚点一和锚点二：索引与反向锚点，管住上下文和需求偏离</a></li><li><a href="#section-2">二、 锚点三：视觉边界锚点（`ui-manifest.md`），防止页面和设计图对不上</a></li><li><a href="#section-3">三、 锚点四：验收测试锚点（`Given-When-Then` + 去 Mock 化），拦住没意义的单测</a></li><li><a href="#section-4">四、 契约文件和 6 个 Skills：把规矩写进仓库</a></li><li><a href="#section-5">五、 6 个常用提示词模板（首行斜杠指令）</a></li></ul></nav>
         </details></aside>
-        <article class="article-prose"><p>聊到 Vibe Coding（氛围编程），很多人的第一反应是爽——开个对话框，噼里啪啦一顿输出，半小时就能搓出一个能跑的 Demo。</p>
-<p>但只要你真的拿这套方式去维护一个<strong>稍微复杂点的中大型项目</strong>，不出两周，那种“爽感”就会瞬间变成噩梦。踩过坑的兄弟估计对下面这 5 个场景都深有体会：</p>
+        <article class="article-prose"><p>用 Vibe Coding（氛围编程）写代码，开个对话框、噼里啪啦一顿输出，半小时就能搓出一个能跑的 Demo。这篇要解决的是下一步：拿这套方式去维护一个<strong>稍微复杂点的中大型项目</strong>，怎么让它不出错。</p>
+<p>真这么做，不出两周就会出问题，常见的有下面 5 个场景：</p>
 <ol>
-<li><strong>需求彻底失控：</strong> 需求文档在飞书里，改动在聊天记录里，代码在仓库里，三者各玩各的。改到最后，连你自己都不知道系统现在的真实逻辑是什么。</li>
-<li><strong>UI 疯狂“放飞自我”：</strong> 把设计图往 AI 脸上一糊，结果写出来的页面不是少了个弹窗，就是 AI 自己脑补了一堆设计图里根本没有的按钮和卡片。</li>
-<li><strong>测试仓库垃圾成山：</strong> 让 AI 补单元测试，它特别热衷于写 <code>1+1=2</code>、测 Getter/Setter、或者自己 Mock 一个返回值再断言它等于这个返回值。代码库迅速膨胀，全是没用的废话。</li>
-<li><strong>核心功能裸奔：</strong> 功能写完了，却没有像样的验收测试用例兜底，改一处崩三处，上线全靠祈祷。</li>
-<li><strong>前后端测试形同虚设：</strong> 看着满屏绿油油的测试通过，结果一上线就报错。因为全是过度 Mock 出来的“平行宇宙测试”，根本不可信。</li>
+<li>需求文档在飞书里，改动在聊天记录里，代码在仓库里，三者各玩各的。改到最后，连你自己都不知道系统现在的真实逻辑是什么。</li>
+<li>把设计图发给 AI 让它写页面，结果不是少了个弹窗，就是多了一堆设计图里根本没有的按钮和卡片。</li>
+<li>让 AI 补单元测试，它特别热衷于写 <code>1+1=2</code>、测 Getter/Setter，或者自己 Mock 一个返回值再断言它等于这个返回值。代码库迅速膨胀，全是没用的测试。</li>
+<li>功能写完了，却没有像样的验收测试用例兜底，改一处崩三处，上线全靠祈祷。</li>
+<li>前后端测试看着满屏通过，一上线就报错，因为全是过度 Mock 出来的，根本不可信。</li>
 </ol>
-<p>为什么 AI 一进复杂项目就容易翻车？说白了，大模型在长上下文和多轮对话中天生患有严重的“注意力涣散症”（ADD）——聊着聊着就忘了最初的约束，写着写着就开始放飞自我。</p>
-<p>而治好 AI “注意力涣散”的唯一解药，就是我们今天要聊的这套工程方法论——<strong>ADD（Anchor-Driven Development，锚点驱动开发）</strong>。</p>
-<p>就像 TDD（测试驱动）、DDD（领域驱动）一样，<strong>ADD 的核心思想，是在代码仓库里打下四颗坚硬的工程“锚点”（索引锚点、代码反向锚点、视觉边界锚点、验收测试锚点）</strong>，把飘在半空中的 AI 死死钉在可控的轨道上。你的角色也从“和 AI 聊天写代码的人”，正式切换成<strong>架构师、锚点制定者和验收官</strong>。</p>
-<p>下面就把整套 ADD 工程体系，连同每一个文件的格式、模板、预期效果，以及配套的 <strong>6 大核心 Skills 和斜杠指令提示词</strong>，毫无保留地拆给你看。</p>
+<p>为什么 AI 一进复杂项目就容易出问题？大模型在长上下文和多轮对话里天生容易“注意力涣散”（ADD）：聊着聊着就忘了最初的约束，写着写着就开始自己发挥。治这个毛病靠的是一套工程约束，也就是 <strong>ADD（Anchor-Driven Development，锚点驱动开发）</strong>。</p>
+<p>就像 TDD（测试驱动开发）、DDD（领域驱动开发）一样，<strong>ADD 的核心思想，是在代码仓库里打下四个坚硬的工程“锚点”（索引锚点、代码反向锚点、视觉边界锚点、验收测试锚点）</strong>，把飘在半空中的 AI 死死钉在可控的轨道上。你的角色也从“和 AI 聊天写代码的人”，变成<strong>架构师、锚点制定者和验收官</strong>。</p>
+<p>下面按锚点逐个给出每个文件的格式、模板和预期效果，最后是配套的 6 个 Skill 和可以直接复制的斜杠指令提示词。</p>
 <hr>
-<h2 id="section-1">一、 锚点一 &amp; 锚点二：治好“需求偏离”和“Token 爆炸”</h2>
-<p>AI 写偏，90% 是因为上下文散落各处；而把所有文档全塞给 AI，Token 又会瞬间爆炸，AI 还会因为上下文太长开始“犯傻”。</p>
-<p>ADD 的解法是“文档即代码（Docs-as-Code）+ 渐进式披露”<strong>——通过</strong>索引锚点<strong>和</strong>代码反向锚点，让 AI 像查字典一样先看目录、再翻具体那一页，绝不让它一口气背完整本字典。</p>
+<h2 id="section-1">一、 锚点一和锚点二：索引与反向锚点，管住上下文和需求偏离</h2>
+<p>AI 写偏，90% 是因为上下文散落各处；而把所有文档全塞给 AI，Token 又会瞬间爆炸，AI 还会因为上下文太长开始丢三落四。</p>
+<p>ADD 的解法是“文档即代码（Docs-as-Code）+ 渐进式披露”：靠<strong>索引锚点</strong>和<strong>代码反向锚点</strong>，让 AI 像查字典一样先看目录、再翻具体那一页，不让它一口气背完整本字典。</p>
 <h3>1. 索引锚点：<code>docs/INDEX.md</code></h3>
 <p>这是整个项目的“总地图”，必须保持极简（控制在 100 到 200 行以内）。</p>
 <ul>
@@ -70,10 +72,10 @@
 
 </code></pre>
 <ul>
-<li><strong>期望达到的效果：</strong> 每次开新对话，AI 只需要花极少的 Token 扫一眼这个索引锚点，就能精准定位到目标文档，彻底告别盲目扫描整个 <code>docs/</code> 目录。</li>
+<li><strong>期望达到的效果：</strong> 每次开新对话，AI 只需要花极少的 Token 扫一眼这个索引锚点，就能定位到目标文档，不用再扫描整个 <code>docs/</code> 目录。</li>
 </ul>
 <h3>2. 原子化规格文档：<code>docs/specs/&lt;领域&gt;/&lt;功能&gt;.md</code></h3>
-<p>千万别把所有需求写在一个几千行的 <code>PRD.md</code> 里！按领域拆成小文件，<strong>每个文件死守 300 行以内</strong>。而且记住一条铁律：<strong>先改 Spec，人工确认没问题，再让 AI 动代码。</strong></p>
+<p>不要把所有需求写在一个几千行的 <code>PRD.md</code> 里。按领域拆成小文件，<strong>每个文件严格控制在 300 行以内</strong>。并且记住一条铁律：<strong>先改 Spec，人工确认没问题，再让 AI 动代码。</strong></p>
 <ul>
 <li><strong>文件模板（以 <code>docs/specs/order/checkout.md</code> 为例）：</strong></li>
 </ul>
@@ -119,11 +121,11 @@ routes: [/checkout, /api/v1/orders/preview]
 </code></pre>
 <p>再在仓库 <code>scripts/</code> 目录下放一个巡检脚本（<code>check_spec_anchors.py</code>），每次提 PR 前自动扫一遍所有代码头部的 <code>@spec</code> 路径是否真实存在。</p>
 <ul>
-<li><strong>期望达到的效果：</strong> 以后你只需要对 AI 说“帮我改一下 <code>checkout.ts</code> 里的优惠券逻辑”，AI 打开文件第一眼就能顺着反向锚点找到唯一对应的文档，零搜索成本，且文档路径永远不会腐烂失效。</li>
+<li><strong>期望达到的效果：</strong> 以后你只需要对 AI 说“帮我改一下 <code>checkout.ts</code> 里的优惠券逻辑”，AI 打开文件第一眼就能顺着反向锚点找到唯一对应的文档，不用搜索，文档路径也不会悄悄失效。</li>
 </ul>
 <hr>
-<h2 id="section-2">二、 锚点三：治好“UI 幻觉”的视觉边界锚点（<code>ui-manifest.md</code>）</h2>
-<p>前端开发最头疼的就是“少页、多元素、样式乱飘”。光靠把设计图截屏发给 AI 是不够的，你得用<strong>视觉边界锚点锁死结构 + 设计系统锁死样式 + 视觉比对做验收</strong>。</p>
+<h2 id="section-2">二、 锚点三：视觉边界锚点（<code>ui-manifest.md</code>），防止页面和设计图对不上</h2>
+<p>前端开发最头疼的就是“少页、多元素、样式乱飘”。只把设计图截屏发给 AI 不够，还得用<strong>视觉边界锚点锁死结构 + 设计系统锁死样式 + 视觉比对做验收</strong>。</p>
 <h3>视觉边界锚点：<code>docs/ui-manifest.md</code></h3>
 <ul>
 <li><strong>文件模板：</strong></li>
@@ -177,26 +179,22 @@ routes: [/checkout, /api/v1/orders/preview]
 
 </code></pre>
 <ul>
-<li><strong>期望达到的效果：</strong> 配合 <strong>Figma MCP</strong> 直接读取节点像素，写完后用 <strong>Playwright</strong> 自动截一张真实渲染图，把<strong>设计图</strong>和<strong>渲染图</strong>一起丢给多模态 AI 做“找茬（Diff）”，彻底治好 UI 幻觉。</li>
+<li><strong>期望达到的效果：</strong> 配合 <strong>Figma MCP</strong> 直接读取节点像素，写完后用 <strong>Playwright</strong> 自动截一张真实渲染图，把<strong>设计图</strong>和<strong>渲染图</strong>一起丢给多模态 AI 做“找茬（Diff）”，页面和设计图对不上的地方都能查出来。</li>
 </ul>
 <hr>
-<h2 id="section-3">三、 锚点四：治好“垃圾单测”的验收测试锚点（<code>Given-When-Then</code> + 去 Mock 化）</h2>
+<h2 id="section-3">三、 锚点四：验收测试锚点（<code>Given-When-Then</code> + 去 Mock 化），拦住没意义的单测</h2>
 <p>为什么你觉得前后端测试像摆设？因为 AI 默认喜欢写<strong>孤立的单元测试</strong>，而且为了省事，把数据库、网络请求全 Mock 掉了。这种测试测的不是业务，而是“Mock 代码写得对不对”。</p>
-<p>ADD 的第四颗锚点，就是把 Spec 里的 <code>Given-When-Then</code> 变成不可篡改的<strong>验收测试锚点</strong>：</p>
+<p>ADD 的第四个锚点，就是把 Spec 里的 <code>Given-When-Then</code> 变成不可篡改的<strong>验收测试锚点</strong>：</p>
 <ol>
-<li><strong>采用“测试奖杯（Testing Trophy）”策略：</strong> 复杂业务里，<strong>少写孤立单测，重仓集成测试（Integration）和端到端测试（E2E）</strong>。只有纯算法、金额计算这种纯函数才配写单元测试。看到 <code>1+1=2</code> 或测框架默认行为的测试，直接删！</li>
-<li><strong>AI 版 TDD（红-绿-重构）：</strong> 千万别等业务代码写完了再让 AI “补测试”——那时候它只会顺着自己写错的代码去凑“永远能过”的假测试。正确顺序是：<strong>先让 AI 把 Spec 里的 <code>Given-When-Then</code> 写成测试代码（此时运行必挂，红灯） -&gt; 你人工瞄一眼确认用例没漏 -&gt; 再让 AI 写业务代码直到测试变绿。</strong></li>
-<li><strong>彻底去 Mock 化：</strong></li>
+<li>采用“测试奖杯（Testing Trophy）”策略。复杂业务里，<strong>少写孤立单测，重仓集成测试（Integration）和端到端测试（E2E）</strong>。只有纯算法、金额计算这种纯函数才配写单元测试。看到 <code>1+1=2</code> 或测框架默认行为的测试，直接删！</li>
+<li>用 AI 版 TDD（红-绿-重构）。千万别等业务代码写完了再让 AI “补测试”，那时候它只会顺着自己写错的代码去凑“永远能过”的假测试。正确顺序是：<strong>先让 AI 把 Spec 里的 <code>Given-When-Then</code> 写成测试代码（此时运行必挂，红灯） -&gt; 你人工瞄一眼确认用例没漏 -&gt; 再让 AI 写业务代码直到测试变绿。</strong></li>
+<li>彻底去 Mock 化。后端严禁 Mock 数据库和 ORM，用 <strong>Testcontainers</strong>（或本地 Docker 起一个干净的 Postgres/Redis 测试库），直接发真实的 HTTP 请求，把 <code>Router -&gt; Controller -&gt; Service -&gt; DB</code> 整条调用路径跑通，最后去查数据库里的数据落得对不对。前端则放弃测组件内部 <code>useState</code> 的无聊测试，核心主流程（登录、下单）用 <strong>Playwright</strong> 跑真实浏览器，只通过用户看得到的文字和按钮去点；复杂页面交互用 <strong>MSW (Mock Service Worker)</strong> 在网络层拦截 API。</li>
 </ol>
-<ul>
-<li><strong>后端测试：</strong> 严禁 Mock 数据库和 ORM！用 <strong>Testcontainers</strong>（或本地 Docker 起一个干净的 Postgres/Redis 测试库），直接发真实的 HTTP 请求，把 <code>Router -&gt; Controller -&gt; Service -&gt; DB</code> 整条链路跑通，最后去查数据库里的数据落得对不对。</li>
-<li><strong>前端测试：</strong> 放弃测组件内部 <code>useState</code> 的无聊测试。核心主流程（登录、下单）用 <strong>Playwright</strong> 跑真实浏览器，只通过用户看得到的文字和按钮去点；复杂页面交互用 <strong>MSW (Mock Service Worker)</strong> 在网络层拦截 API。</li>
-</ul>
 <hr>
-<h2 id="section-4">四、 把规矩写死：双契约文件与 6 大核心 Skills</h2>
-<p>人会忘，AI 也会忘。必须把 ADD 的四颗锚点沉淀为仓库里的<strong>全局契约文件</strong>和<strong>标准化 Skills</strong>（统一放在 <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code> 目录下）。</p>
+<h2 id="section-4">四、 契约文件和 6 个 Skills：把规矩写进仓库</h2>
+<p>人会忘，AI 也会忘。必须把 ADD 的四个锚点写成仓库里的<strong>全局契约文件</strong>和<strong>标准化 Skills</strong>（统一放在 <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code> 目录下）。</p>
 <h3>1. 全局双契约：<code>CLAUDE.md</code> + <code>AGENTS.md</code></h3>
-<p>为了同时兼容 Claude Code、Cursor、Windsurf 和 Codex，建议在根目录同时放 <code>CLAUDE.md</code> 和 <code>AGENTS.md</code>，并在里面写死一条<strong>斜杠指令兜底路由</strong>，让 <code>/skill-name</code> 在任何编辑器里都能无缝通吃：</p>
+<p>为了同时兼容 Claude Code、Cursor、Windsurf 和 Codex，建议在根目录同时放 <code>CLAUDE.md</code> 和 <code>AGENTS.md</code>，并在里面写死一条<strong>斜杠指令兜底路由</strong>，让 <code>/skill-name</code> 在任何编辑器里都能用：</p>
 <pre><code class="hljs"><span class="hljs-section"># CLAUDE.md / AGENTS.md - ADD（锚点驱动开发）AI 协作铁律</span>
 
 <span class="hljs-section">## 1. ADD 四大核心锚点与工作流</span>
@@ -210,8 +208,8 @@ routes: [/checkout, /api/v1/orders/preview]
 <span class="hljs-bullet">-</span> <span class="hljs-strong">**禁止**</span> Mock 数据库查询或核心业务逻辑。后端集成测试必须连接真实测试库，前端测试优先使用 Playwright 或 MSW。
 
 </code></pre>
-<h3>2. ADD 体系必备的 6 个核心 Skills</h3>
-<p>在日常使用时，建议把这 6 个技能按触发方式分成“自动护栏”<strong>和</strong>“斜杠门禁”两类来用：</p>
+<h3>2. ADD 的 6 个核心 Skills</h3>
+<p>日常使用时，按触发方式把这 6 个技能分成“自动护栏”和“斜杠门禁”两类：</p>
 <ol>
 <li><strong><code>/spec-architect</code>（规格架构师 — 门禁类，首行斜杠触发）</strong></li>
 </ol>
@@ -255,8 +253,8 @@ routes: [/checkout, /api/v1/orders/preview]
 <li><strong>做什么：</strong> 把这次对话里敲定的架构决策、踩过的坑、更新过的接口，浓缩成几句话写进 <code>ARCHITECTURE.md</code> 和 <code>PROGRESS.md</code>。</li>
 </ul>
 <hr>
-<h2 id="section-5">五、 每天直接复制粘贴的 6 个高频提示词（首行斜杠指令版）</h2>
-<p>客户端通常只在输入文本的最开头（第一行）拦截 <code>/</code> 命令，所以直接把 <code>/skill-name</code> 放在第一行，存进快捷短语里就能开箱即用：</p>
+<h2 id="section-5">五、 6 个常用提示词模板（首行斜杠指令）</h2>
+<p>客户端通常只在输入的第一行拦截 <code>/</code> 命令，所以把 <code>/skill-name</code> 放在第一行，存进快捷短语里就能用：</p>
 <h3>1. 需求对齐与立规格锚点（动手写代码前必发）</h3>
 <pre><code class="language-text">/spec-architect
 先读一下 `docs/INDEX.md` 索引锚点和 `PROGRESS.md`，找到对应功能的 Spec 文件 `docs/specs/[domain]/[feature].md` 以及相关代码 `[文件路径]`。
@@ -281,7 +279,7 @@ routes: [/checkout, /api/v1/orders/preview]
 写完后，列出你实现的组件清单与状态清单，逐项和 `docs/ui-manifest.md` 核对一遍。
 
 </code></pre>
-<h3>3. 高价值测试生成与锁验收锚点（消灭 1+1=2 垃圾测试）</h3>
+<h3>3. 生成测试并锁住验收锚点（写测试时必发）</h3>
 <pre><code class="language-text">/test-strategist
 为 `[模块/功能]` 编写集成测试 / E2E 测试。避开以下所有红线：
 1. 禁止垃圾单测：别写测类型注解、Getter/Setter、常量赋值或 `1+1=2` 的无聊测试；
@@ -320,9 +318,13 @@ routes: [/checkout, /api/v1/orders/preview]
 
 </code></pre>
 <hr>
-<p>说到底，复杂项目里的 Vibe Coding，拼的从来不是谁的提示词写得更花哨，而是<strong>谁能把资深工程师的经验，转化为仓库里坚硬的四颗工程锚点</strong>。只要你用 <strong>ADD（锚点驱动开发）</strong> 把需求、代码、UI 和测试全部钉死在地面上，AI 就不会再是那个天天给你制造技术债的“注意力涣散实习生”，而会真正变成你手里执行力拉满的王牌工程团队。</p>
-<hr>
-<a class="article-back" href="../">← 全部文章</a></article>
+<a class="article-back" href="../">← 全部文章</a><nav class="article-series-nav" aria-label="同系列连续阅读">
+    <div class="article-series-nav-row">
+      <a rel="prev" href="../anchor-driven-development/">← 上一篇：复杂项目用 AI 写代码容易失控：锚点驱动开发（ADD）的思路</a>
+      <a rel="next" href="../add-in-action/">下一篇：ADD 实战：在复杂仓库里用 AI 提需求、改需求、修 Bug 和删代码 →</a>
+    </div>
+    <a class="article-series-nav-back" href="../series/add-workflow/">返回系列：锚点驱动开发（ADD）实践 →</a>
+  </nav></article>
       </div></main>
     <footer class="article-footer"><span>母朝阳 · 技术文章</span><a href="../../#articles">返回简历 ↑</a></footer>
   </div>
