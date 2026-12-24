@@ -251,6 +251,12 @@
   font-size: 13px;
 }
 
+.article-footer-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
 .article-heading {
   padding: 46px 0 32px;
 }
