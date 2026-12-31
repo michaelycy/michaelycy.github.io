@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1115">
+  <meta name="description" content="用模块化单体、Temporal 编排和 PostgreSQL 统一存储搭全栈架构，讲清同一份代码交付 SaaS、K8s 与单机三种形态的做法。">
+  <title>财税系统的全栈架构：同一份代码怎样交付 SaaS、K8s 与单机 · 母朝阳</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('mblog-theme'); } catch (e) {}
+      var theme = saved === 'light' || saved === 'dark' ? saved
+        : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f4' : '#0d1115');
+    })();
+  </script>
+  <link rel="stylesheet" href="../site.css">
+<script>
+  if (["michaelycy.github.io","michaelycy.edgeone.dev"].includes(location.hostname)) {
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?fc7a5032a0ffbf056669313ad9123265";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  }
+  </script></head>
+<body class="article-page">
+  <a class="article-skip" href="#article-main">跳到正文</a>
+  <div class="article-shell">
+    <header class="article-header">
+      <a class="article-brand" href="../../">母朝阳</a>
+      <nav aria-label="主导航"><a href="../../#articles">返回简历</a><a href="../">文章目录</a><button id="theme-toggle" class="theme-toggle" aria-label="切换浅色/深色主题"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg></button></nav>
+    </header>
+    <main id="article-main" tabindex="-1">
+      <div class="article-heading">
+        <p class="article-topic">Agent 架构与交付</p>
+        <h1>财税系统的全栈架构：同一份代码怎样交付 SaaS、K8s 与单机</h1>
+        <p class="article-date">发布于 <time datetime="2027-01-01">2027年1月1日</time></p>
+        <ul class="article-tags" aria-label="能力标签"><li>Agent 架构</li><li>AI 财税</li><li>部署交付</li></ul>
+      </div>
+      <details class="article-series-toc">
+    <summary><span>所属系列：AI 财税系统实战（05/06）</span><span class="article-series-toc-actions"><a href="../series/ai-tax-system/">查看系列页 →</a><span class="article-series-toc-toggle" aria-hidden="true"></span></span></summary>
+    <ol class="article-series-toc-list"><li><a href="../ai-tax-design-methodology/"><span class="article-series-number">01</span>财税 AI 系统的工程边界：哪些交给规则，哪些交给模型</a></li><li><a href="../ai-tax-requirement-boundaries/"><span class="article-series-number">02</span>为什么财税 AI 不能做成聊天框：从代账调研到需求边界</a></li><li><a href="../ai-tax-scenario-agent-design/"><span class="article-series-number">03</span>财税 Agent 怎么拆成六步流水线：收票校验、风控与并发处理</a></li><li><a href="../ai-tax-multi-tenant-memory/"><span class="article-series-number">04</span>财税 AI 怎样服务数百家企业：记忆防污染与多租户配置</a></li><li class="article-series-toc-current"><span class="article-series-number">05</span><span class="article-series-toc-title">财税系统的全栈架构：同一份代码怎样交付 SaaS、K8s 与单机</span><span class="article-series-current-label">当前</span></li><li><a href="../ai-tax-asset-decoupling/"><span class="article-series-number">06</span>财税系统上线之后怎样继续改：资产解耦与数据回流</a></li></ol>
+  </details>
+      <div class="article-reading-grid">
+        <aside class="article-sidebar"><details open><summary>本文目录</summary>
+          <nav aria-label="本文目录"><ul><li><a href="#section-1">一、模块化单体与多进程物理隔离</a></li><li><a href="#section-2">二、Temporal 唯一状态机与双层工作流解耦</a></li><li><a href="#section-3">三、强一致存储、双实例缓存与通信协议</a></li><li><a href="#section-4">四、M0 权限内控与云中立三形态交付</a></li></ul></nav>
+        </details></aside>
+        <article class="article-prose"><p>小团队落地企业级财税系统，技术选型最怕走两个极端：一是过早拆出十几个微服务，把有限人力耗在分布式事务和跨服务排障上；二是图省事用脚本拼异步任务，结果月底报税高峰丢单、多租户串库，或者大客户要求私有化部署时根本交付不了。</p>
+<p>综合账务低容错、月结并发高峰以及小团队研发人力有限，以及同时支持<strong>公有云 SaaS、私有化 K8s、私有化单机（含断网一体机）</strong> 的约束，架构最终收敛为：<strong>单代码库模块化单体（Modular Monolith）+ Temporal 唯一持久化编排 + PostgreSQL 强一致统一存储 + 云中立开源技术栈</strong>。</p>
+<p><a class="article-figure" href="../assets/42-fullstack-three-mode-delivery.png" title="查看原图"><img src="../assets/42-fullstack-three-mode-delivery.png" alt="AI 财税系统：全栈技术架构与三形态交付架构" loading="lazy"></a></p>
+<h2 id="section-1">一、模块化单体与多进程物理隔离</h2>
+<p>代码保持单一仓库，清晰划分为七个业务域：<strong>M0（认证、权限与内控管理）、M1（全渠道与语义网关）、M2（多租户配置与插件中心）、M3（单据解析与验真引擎）、M4（AI 财税内核、记忆与知识库）、M5（人机协同工作台）、M6（LLMOps、审计与评测中心）</strong>。各业务域之间严禁跨模块直接引用数据库 ORM 模型，只能通过共享的 <code>contracts/</code>（Pydantic v2 强契约）或工作流接口通信，并由 <code>import-linter</code> 在 CI 阶段强制拦截违规依赖。</p>
+<p>部署运行时，将同一套代码按计算特征和优先级拆成四类独立扩缩容进程：</p>
+<ul>
+<li><code>api-server</code>：无状态 FastAPI 服务，只负责鉴权、REST 接口、带鉴权 SSE 推送与 IM 回调验签（200ms 内入队返回，严禁同步阻塞 OCR 或大模型调用）。</li>
+<li><code>worker-realtime</code>：消费高优实时队列（<code>tq-realtime</code>），保障零散 IM 收票、人工确认与追问唤醒的秒级响应。</li>
+<li><code>worker-batch</code>：消费吞吐队列（<code>tq-batch</code>），承接大压缩包解压、百页 PDF 拆页、T+7 发票状态复验、Outbox 异步向量化与政策哨兵，把大客户批量任务物理隔开，防止堵死小微客户的实时通道。</li>
+<li><code>worker-compute</code>：按需挂载的 CPU/GPU 算力容器，私有化或规模化降本时运行本地 PaddleOCR、MinerU 与 OFD 版式渲染。</li>
+</ul>
+<h2 id="section-2">二、Temporal 唯一状态机与双层工作流解耦</h2>
+<p>编排层遵循一条硬规范：<strong>全系统只保留 Temporal 作为唯一持久化状态机，不同时维护两套持久化状态机（例如 Temporal 与 LangGraph Checkpointer 并存）</strong>，避免挂起、撤回和版本升级时出现多状态机数据不一致。Temporal 确定性 Workflow 负责编排流转、计时与并发互斥；所有网络 I/O、模型推理与外部查验封装在无状态的 Activity 中。</p>
+<p>结合真实业务场景，工作流拆为两层：<strong><code>DocumentIngestWorkflow</code>（单票接入、解析、验真与核销配对）</strong> 与 <strong><code>VoucherBookingWorkflow</code>（多票聚合或票单核销后的制证、风控、审单与 ERP 推送）</strong> ，原生支持多张差旅小票合并生成复合凭证，以及银行回单与发票配对核销。</p>
+<p>财税高频极端场景直接映射到 Temporal 原生机制：</p>
+<ul>
+<li>IM 群内 <code>@追问</code> 24 小时超时转人工：采用 <code>workflow.wait_condition</code> 持久计时器，服务发版重启不丢状态。</li>
+<li>会计审单提交与高精原件覆盖并发冲突：采用同步校验型的 <strong>Temporal Update</strong>，在 Validator 中原子核对 <code>expected_revision</code>，冲突时同步返回 <code>409 REVISION_CONFLICT</code>。</li>
+<li>老旧 ERP 写入超时防重账：针对不支持幂等反查的外部 ERP，Activity 超时后显式抛出 <code>non_retryable=True</code> 异常阻断自动重试，工作流捕获后转入 <code>ERP_SYNC_UNCERTAIN</code> 人工对账态。</li>
+<li>T+7 事后发票作废复验与月结前巡检：使用 <strong>Temporal Schedules</strong> 替代传统 CronJob，自带防重叠与失败审计。</li>
+<li>后端持久化复用 PostgreSQL（建独立逻辑库），省去维护 Cassandra 或 Elasticsearch 的负担，显著降低私有化单机部署门槛。</li>
+</ul>
+<h2 id="section-3">三、强一致存储、双实例缓存与通信协议</h2>
+<h3>1. PostgreSQL 统一存储与多租户隔离</h3>
+<p>小团队应尽量压缩存储种类，用单一 ACID 引擎消除跨库一致性隐患。系统以 PostgreSQL 16/17 作为统一数据存储，同时承担账务事务、Temporal 持久化、<code>pgvector</code> 向量检索、<code>PGroonga</code> 中文全文检索与 Transactional Outbox：</p>
+<ul>
+<li><strong>双层 Force RLS 行级安全</strong>：应用连接使用无绕过权限的普通数据库账号（<code>NOBYPASSRLS</code>）。配合 PgBouncer 事务级连接池，每次请求在显式事务块内通过 <code>SET LOCAL</code> 注入当前 <code>agency_id</code> 与 <code>tenant_id</code>，由数据库底层强制隔离跨机构、跨账套数据，即使业务代码漏写 <code>WHERE</code> 条件也不会串库。</li>
+<li><strong>账务与凭证硬约束</strong>：金额统一用 <code>NUMERIC(18,2)</code>；已入账凭证不可变；引入 <code>voucher_sequences</code> 连续无断号取号锁；按月分区的核心流水表统一配置 <code>DEFAULT</code> 兜底分区与自动预建任务，防止跨月写入报错。</li>
+</ul>
+<h3>2. Redis 双实例隔离</h3>
+<p>生产环境把 Redis（或 Valkey）按淘汰策略拆成两个独立实例：<strong>缓存实例（<code>volatile-lru</code>）</strong> 存放不可变配置快照（因配置按 <code>snapshot_id</code> 不可变，不存在缓存脏读问题）；<strong>锁与状态实例（<code>noeviction</code> + AOF 持久化）</strong> 存放 IM Lua 原子滑动防抖窗口、发票去重锁、租户级 ERP 熔断计数器与令牌桶限流，防止内存紧张时淘汰关键锁状态。</p>
+<h3>3. 前后端通信协议与纯静态工作台</h3>
+<p>前后端交互采用 <strong>REST (OpenAPI 3.1) + 带鉴权 SSE + RFC 9457 标准错误体</strong>。后端导出 OpenAPI 契约并自动生成全量 TypeScript 客户端，所有财务金额在 JSON 中统一序列化为字符串，前端用 <code>decimal.js</code> 计算，避免 JavaScript 浮点数精度丢失；写操作强制带 <code>Idempotency-Key</code> 防双击与网络重发；实时进度与高危风控推送选用运维简单的 SSE 而非 WebSocket。</p>
+<p>前端放弃需要 Node.js 服务端运行时的 SSR 框架，采用 <strong>React 19 + TypeScript (Strict) + Vite 6 纯静态 SPA</strong>，配合 TanStack Router/Query/Table/Virtual、shadcn/ui 与内嵌式 <code>@gorules/jdm-editor</code>（让财税专家直接可视化编辑决策表）。构建产物为纯静态文件，由轻量 Nginx 托管，且字体与 PDF 渲染 Worker 全部本地打包，满足纯内网离线部署要求。</p>
+<p>正向端到端做账交付与异步记忆更新的完整时序如下：</p>
+<p><a class="article-figure" href="../assets/42-end-to-end-booking.svg" title="查看原图"><img src="../assets/42-end-to-end-booking.svg" alt="财税系统从收票到入账与异步记忆更新的端到端时序" loading="lazy"></a></p>
+<details>
+<summary>查看 Mermaid 源码</summary>
+<pre><code>sequenceDiagram
+    autonumber
+    participant Client as 企业联系人A（企微/钉钉群）
+    participant M1 as M1 网关 &amp; Redis 锁实例
+    participant OSS as OSS / MinIO
+    participant WF as Temporal 双层工作流
+    participant M3 as M3 解析与验真
+    participant M4 as M4 财税内核与护栏
+    participant PG as PostgreSQL (Force RLS)
+    participant M5 as M5 Web 三栏工作台
+    participant ERP as 客户外部 ERP
+
+    Client-&gt;&gt;M1: 发送票据(XML/图/ZIP) + 业务说明
+    M1-&gt;&gt;OSS: 秒级转存媒体流并计算 SHA-256
+    M1-&gt;&gt;M1: Lua 原子写入滑动窗口（200ms 内返回 ACK）
+    M1-&gt;&gt;WF: 窗口到期，锁定 config_snapshot_id 启动接入流
+
+    WF-&gt;&gt;M3: 分级解析 + 国税验真覆写 + 票单核销配对
+    M3-&gt;&gt;PG: 写入标准单据表（账套级发票号唯一约束）
+    WF-&gt;&gt;M4: 按业务发生期查身份与法规 + 按账期查账期锁
+    M4-&gt;&gt;M4: 制证 + GoRules 双轨风控 + Decimal 护栏分流
+    M4-&gt;&gt;PG: 落库凭证草稿 (revision=1)
+
+    WF--&gt;&gt;M5: SSE 推送新单到达
+    M5-&gt;&gt;WF: 会计A 确认 (Idempotency-Key + expected_revision=1 + Diff)
+    WF-&gt;&gt;PG: 同事务落账（连续取号）+ 写 Diff + 写 memory_outbox
+
+    par 异步快路记忆更新
+        PG--&gt;&gt;M4: Outbox Worker 过滤非红冲事件 -&gt; 写入 L2 pgvector 与重算 L3
+    and 异步外部 ERP 推送 (tq-erp-sync)
+        WF-&gt;&gt;ERP: 租户单实例熔断器 + 固定出口网关幂等推送
+        ERP--&gt;&gt;PG: 回写 erp_voucher_no 与 ERP_SYNCED 状态
+    end
+
+    M5--&gt;&gt;Client: 向原 IM 群回推脱敏收票与入账汇总卡
+</code></pre>
+</details>
+<h2 id="section-4">四、M0 权限内控与云中立三形态交付</h2>
+<p>面向代账机构和集团企业，独立的 <strong>M0 认证、用户与权限管理中心（IAM）</strong> 必不可少，核心围绕四项财税刚需展开：</p>
+<ol>
+<li><strong>双层组织授权</strong>：区分机构/集团级权限与单企业账套级角色，并内置基于 Temporal 的<strong>离职批量交接工作流</strong>，把离职会计名下的百套账套与在途工单原子移交给接任者。</li>
+<li><strong>职责分离（SoD）硬约束</strong>：在代码与数据库触发器层强制互斥——绿灯盲抽复核人不得与原确认人相同，大额二级审批终审人不得与初审人相同。</li>
+<li><strong>会话安全与即时下线</strong>：采用瘦 JWT（内存态 Access Token + <code>HttpOnly</code> 轮换 Refresh Token + 重放检测），禁用账号时立刻写 Redis 黑名单并广播断开其全部活跃 SSE 连接。</li>
+<li><strong>多形态认证适配</strong>：公有云支持企微/钉钉扫码与 TOTP MFA；大客户私有化原生支持 OIDC，并通过开源代理（Dex）桥接 SAML 2.0 / LDAP，同时保留断网应急逃生账号。</li>
+</ol>
+<p>为了让同一份代码支持三种交付形态，业务代码严格不引入云厂商私有 SDK，全部面向标准开源协议编程：</p>
+<div class="article-table" tabindex="0" role="region" aria-label="文章表格"><table>
+<thead>
+<tr>
+<th style="text-align:left">能力层</th>
+<th style="text-align:left">标准协议抽象</th>
+<th style="text-align:left">公有云 SaaS</th>
+<th style="text-align:left">私有化 K8s (Helm Chart)</th>
+<th style="text-align:left">私有化单机一体机 (Docker Compose)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>数据库与检索</strong></td>
+<td style="text-align:left">PostgreSQL Wire</td>
+<td style="text-align:left">云托管 RDS PG 16+</td>
+<td style="text-align:left">CloudNativePG 或客户自带 RDS</td>
+<td style="text-align:left">单容器定制 PG 16 + NVMe 数据卷</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>对象存储</strong></td>
+<td style="text-align:left">S3 标准协议</td>
+<td style="text-align:left">阿里云 OSS / AWS S3</td>
+<td style="text-align:left">MinIO 分布式集群</td>
+<td style="text-align:left">单节点 MinIO 容器</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>模型与解析</strong></td>
+<td style="text-align:left">OpenAI-Compatible API &amp; SPI</td>
+<td style="text-align:left">LiteLLM → 商业模型 + 云 OCR/验真</td>
+<td style="text-align:left">LiteLLM → 内网 vLLM 集群 + GPU OCR Pod + KEDA 弹性伸缩</td>
+<td style="text-align:left"><code>--profile local-ai</code> 拉起本地量化模型 + 本地 OCR + OFD 国密离线验签</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>密钥与可观测</strong></td>
+<td style="text-align:left">KeyProvider SPI / OTLP</td>
+<td style="text-align:left">云 KMS + 私有化 Langfuse</td>
+<td style="text-align:left">Vault + 接入客户 Prometheus</td>
+<td style="text-align:left">本地只读 KEK 文件 + 轻量 PG 审计表（免 ClickHouse 内存开销）</td>
+</tr>
+</tbody>
+</table></div>
+<p>架构搭好之后，系统上线运行半年后真正要面对的是持续维护成本：政策变化、模型降本换代、以及小团队高速迭代时的代码质量控制。</p>
+<a class="article-back" href="../">← 全部文章</a><nav class="article-series-nav" aria-label="同系列连续阅读">
+    <div class="article-series-nav-row">
+      <a rel="prev" href="../ai-tax-multi-tenant-memory/">← 上一篇：财税 AI 怎样服务数百家企业：记忆防污染与多租户配置</a>
+      <a rel="next" href="../ai-tax-asset-decoupling/">下一篇：财税系统上线之后怎样继续改：资产解耦与数据回流 →</a>
+    </div>
+    <a class="article-series-nav-back" href="../series/ai-tax-system/">返回系列：AI 财税系统实战 →</a>
+  </nav></article>
+      </div></main>
+    <footer class="article-footer"><span>母朝阳 · 技术文章<small class="article-footer-note">本站使用百度统计了解文章阅读情况</small></span><a href="../../#articles">返回简历 ↑</a></footer>
+  </div>
+  <script>
+    (function () {
+      var MOON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14.2A8.6 8.6 0 0 1 9.8 3.4a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>';
+      var SUN = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>';
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+      function icon(theme) { return theme === 'light' ? MOON : SUN; }
+      function meta(theme) {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', theme === 'light' ? '#f3f6f4' : '#0d1115');
+      }
+      function apply(theme) {
+        if (theme === 'light') root.setAttribute('data-theme', 'light');
+        else root.removeAttribute('data-theme');
+        meta(theme);
+        if (button) button.innerHTML = icon(theme);
+      }
+      if (button) {
+        button.innerHTML = icon(current());
+        button.addEventListener('click', function () {
+          var next = current() === 'light' ? 'dark' : 'light';
+          apply(next);
+          try { localStorage.setItem('mblog-theme', next); } catch (e) {}
+        });
+      }
+      var topicMenu = document.querySelector('.article-topic-more');
+      if (topicMenu) {
+        const topicNav = topicMenu.closest('nav');
+        const tabs = topicNav.querySelector('.article-topic-tabs');
+        const items = [...tabs.children];
+        const allTopics = items[0];
+        const currentLink = tabs.querySelector('[aria-current]');
+        const currentTopic = currentLink.parentElement;
+        const overflowList = topicMenu.querySelector('ul');
+        const moreToggle = topicMenu.querySelector('summary');
+        let lastWidth;
+
+        function fitTopicTabs() {
+          const width = topicNav.getBoundingClientRect().width;
+          if (!width) return;
+          lastWidth = width;
+          const focused = document.activeElement;
+          const restoreFocus = topicNav.contains(focused);
+
+          // Measure each topic in the tab strip, where it has its natural width.
+          tabs.append(...items);
+          topicMenu.hidden = false;
+          const gap = parseFloat(getComputedStyle(tabs).columnGap);
+          const widths = items.map(item => item.getBoundingClientRect().width);
+          const totalWidth = widths.reduce((sum, itemWidth) => sum + itemWidth, 0) + gap * (items.length - 1);
+          const overflow = [];
+
+          if (totalWidth > width) {
+            const available = width - topicMenu.getBoundingClientRect().width - parseFloat(getComputedStyle(topicNav).columnGap);
+            let used = widths[0];
+            if (currentTopic !== allTopics) used += gap + widths[items.indexOf(currentTopic)];
+            items.forEach((item, index) => {
+              if (item === allTopics || item === currentTopic) return;
+              const next = used + gap + widths[index];
+              if (next <= available) used = next;
+              else overflow.push(item);
+            });
+          }
+
+          overflowList.replaceChildren(...overflow);
+          topicMenu.hidden = overflow.length === 0;
+          if (topicMenu.hidden) topicMenu.open = false;
+          if (restoreFocus) {
+            const target = topicMenu.contains(focused) && !topicMenu.open
+              ? (topicMenu.hidden ? currentLink : moreToggle)
+              : focused;
+            target.focus({ preventScroll: true });
+          }
+        }
+
+        fitTopicTabs();
+        new ResizeObserver(function () {
+          if (topicNav.getBoundingClientRect().width !== lastWidth) fitTopicTabs();
+        }).observe(topicNav);
+        document.fonts?.ready.then(fitTopicTabs);
+
+        function closeTopicMenuOutside(event) {
+          if (topicMenu.open && !topicMenu.contains(event.target)) topicMenu.open = false;
+        }
+        document.addEventListener('click', closeTopicMenuOutside);
+        document.addEventListener('focusin', closeTopicMenuOutside);
+        topicMenu.addEventListener('keydown', function (event) {
+          if (event.key !== 'Escape' || !topicMenu.open) return;
+          topicMenu.open = false;
+          moreToggle.focus();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
